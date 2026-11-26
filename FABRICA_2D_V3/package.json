@@ -1,0 +1,23 @@
+{
+  "name": "fabrica-2d-v3",
+  "version": "3.0.0",
+  "private": true,
+  "license": "UNLICENSED",
+  "scripts": {
+    "studio": "remotion studio src/index.ts",
+    "render:exemplo": "remotion render src/index.ts Mudanca01 out/mudanca01_video.mp4 --concurrency=2"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.533",
+    "@remotion/fonts": "4.0.533",
+    "planck": "1.5.1",
+    "react": "19.2.3",
+    "react-dom": "19.2.3",
+    "remotion": "4.0.533"
+  },
+  "devDependencies": {
+    "@types/react": "19.2.7",
+    "esbuild": "0.28.1",
+    "typescript": "5.9.3"
+  }
+}

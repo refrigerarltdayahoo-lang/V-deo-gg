@@ -1,0 +1,53 @@
+{
+  "sobre": "Lista de falas do exemplo O Cristal, para o gerar_vozes.py. Cada linha vira um MP3 em vozes/cristal01/ com o nome de \"arquivo\".",
+  "modelo": "eleven_v4",
+  "estabilidade": 0.3,
+  "elenco": {
+    "Marta": "mulher_madura",
+    "Téo": "rapaz",
+    "Guarda": "homem_maduro"
+  },
+  "notas": "O Téo é criança: se quiser uma voz infantil, crie com gerar_vozes.py amostras teo \"Brazilian boy around 10 years old, native Brazilian Portuguese speaker, playful, clean studio recording\".",
+  "falas": [
+    {
+      "arquivo": "K01",
+      "quem": "Marta",
+      "texto": "[proud tour guide] E esse é o Cristal do Rei. Ninguém toca!"
+    },
+    {
+      "arquivo": "K02",
+      "quem": "Téo",
+      "texto": "[whispering, mischievous] Ninguém vai ver..."
+    },
+    {
+      "arquivo": "K03",
+      "quem": "Marta",
+      "texto": "[shouting] TÉO!"
+    },
+    {
+      "arquivo": "K04",
+      "quem": "Téo",
+      "texto": "[scared] Foi sem querer!"
+    },
+    {
+      "arquivo": "K05",
+      "quem": "Marta",
+      "texto": "[whispering, scared] A armadura... se mexeu?"
+    },
+    {
+      "arquivo": "K06",
+      "quem": "Guarda",
+      "texto": "[deep, slow, echoing] Quem tocou no cristal?"
+    },
+    {
+      "arquivo": "K07",
+      "quem": "Marta",
+      "texto": "[quickly] Foi ele!"
+    },
+    {
+      "arquivo": "K08",
+      "quem": "Téo",
+      "texto": "[panicked] Eu?!"
+    }
+  ]
+}

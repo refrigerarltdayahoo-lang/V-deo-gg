@@ -148,7 +148,7 @@ type Ctrl = {
   arVx: number | null;
   olha: 1 | -1;
   deFrente: boolean;
-  segura: { id: string; junta: WeldJoint | null } | null;
+  segura: { id: string; junta: WeldJoint | null; alt: number } | null;
   sentado: Solido | null;
   caido: boolean;
   levantando: { t0: number; a0: number; x0: number; y0: number } | null;
@@ -297,7 +297,7 @@ export const simula = (cena: Cena, tempo: Tempo): Simulacao => {
   }
   function maoAlvo(c: Ctrl, ob: { o: Objeto; body: Body }) {
     const w = ob.o.forma === "bola" ? 2 * (ob.o.r ?? 0.2) : ob.o.w ?? 0.5;
-    return { dx: c.olha * (c.hw + w / 2 + 0.04), dy: 1.02 * c.esc };
+    return { dx: c.olha * (c.hw + w / 2 + 0.04), dy: c.segura?.alt ?? 1.02 * c.esc };
   }
   function pega(c: Ctrl, id: string) {
     const ob = objetos.get(id);
@@ -319,7 +319,8 @@ export const simula = (cena: Cena, tempo: Tempo): Simulacao => {
       return;
     }
     c.olha = q.x >= p.x ? 1 : -1;
-    c.segura = { id, junta: null };
+    // segura na altura do peito; se o objeto estiver mais alto, estica o braco ate onde alcanca
+    c.segura = { id, junta: null, alt: Math.min(1.55 * c.esc, Math.max(1.02 * c.esc, q.y - p.y)) };
     ob.body.setGravityScale(0);
   }
 
@@ -350,7 +351,7 @@ export const simula = (cena: Cena, tempo: Tempo): Simulacao => {
       if (ac.vira === 0) c.deFrente = true;
       else {
         c.deFrente = false;
-        if (ac.vira !== c.olha && c.segura) soltaJunta(c), (c.segura = { id: c.segura.id, junta: null });
+        if (ac.vira !== c.olha && c.segura) soltaJunta(c), (c.segura = { id: c.segura.id, junta: null, alt: c.segura.alt });
         c.olha = ac.vira;
       }
     }
@@ -509,7 +510,7 @@ export const simula = (cena: Cena, tempo: Tempo): Simulacao => {
         vdes = Math.sign(d) * Math.min(c.vel, Math.sqrt(2 * 2.5 * Math.abs(d)));
         const novoOlha = d > 0 ? 1 : -1;
         if (novoOlha !== c.olha) {
-          if (c.segura) soltaJunta(c), (c.segura = { id: c.segura.id, junta: null });
+          if (c.segura) soltaJunta(c), (c.segura = { id: c.segura.id, junta: null, alt: c.segura.alt });
           c.olha = novoOlha;
         }
       }

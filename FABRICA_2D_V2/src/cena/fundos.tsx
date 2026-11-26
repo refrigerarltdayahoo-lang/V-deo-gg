@@ -21,12 +21,12 @@ export const Ceu: React.FC<{ cam: Cam; periodo?: Periodo; t?: number }> = ({ cam
   return (
     <g>
       <defs>
-        <linearGradient id="ceu" x1="0" y1="0" x2="0" y2="1">
+        <linearGradient id={`ceu-${periodo}`} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor={a} />
           <stop offset="1" stopColor={b} />
         </linearGradient>
       </defs>
-      <rect x={0} y={0} width={1080} height={1920} fill="url(#ceu)" />
+      <rect x={0} y={0} width={1080} height={1920} fill={`url(#ceu-${periodo})`} />
       {periodo === "noite"
         ? Array.from({ length: 40 }, (_, i) => {
             const x = ((i * 263.7) % 1180) - 50 - cam.x * cam.z * 0.02;
@@ -168,13 +168,13 @@ export const Chao: React.FC<{ cam: Cam; tipo?: TipoChao; deParede?: boolean }> =
   return (
     <g>
       <defs>
-        <linearGradient id="chao" x1="0" y1="0" x2="0" y2="1">
+        <linearGradient id={`chao-${tipo}`} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor={tom(a, -0.08)} />
           <stop offset="0.3" stopColor={a} />
           <stop offset="1" stopColor={tom(a, -0.12)} />
         </linearGradient>
       </defs>
-      <rect x={0} y={topo} width={1080} height={1920 - topo} fill="url(#chao)" />
+      <rect x={0} y={topo} width={1080} height={1920 - topo} fill={`url(#chao-${tipo})`} />
       {linhas}
       <rect x={0} y={topo} width={1080} height={10} fill="#000" opacity={0.08} />
     </g>

@@ -1,0 +1,81 @@
+{
+  "nome": "cristal01",
+  "voz_dir": "vozes/cristal01",
+  "prefixo": "K",
+  "slots": [
+    [
+      0.5,
+      3.0
+    ],
+    [
+      3.4,
+      5.2
+    ],
+    [
+      6.0,
+      7.4
+    ],
+    [
+      8.4,
+      10.2
+    ],
+    [
+      11.6,
+      13.4
+    ],
+    [
+      15.0,
+      17.0
+    ],
+    [
+      17.4,
+      18.8
+    ],
+    [
+      19.2,
+      20.8
+    ]
+  ],
+  "arq": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+  ],
+  "fx": {},
+  "pausas": [],
+  "saltos": [],
+  "pre": 0,
+  "base": 27,
+  "atempo": 1.06,
+  "folga": 0.3,
+  "ts_out": "src/cristal01_vozes.ts",
+  "volume_cama": 0.5,
+  "cama": {
+    "tipo": "sala",
+    "final": 22.0,
+    "ganho_db": -4
+  },
+  "nivelar_falas": -16,
+  "ducking": true,
+  "sons_da_fisica": true,
+  "volume_fisica": 1.0,
+  "eventos": [
+    [
+      "impacto",
+      10.6,
+      0.7,
+      "historia"
+    ],
+    [
+      "impacto",
+      22.0,
+      0.8,
+      "historia"
+    ]
+  ]
+}

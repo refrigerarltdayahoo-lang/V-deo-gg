@@ -1,0 +1,10 @@
+Aqui ficam as vozes do exemplo O Cristal, uma por fala, em MP3: K01.mp3, K02.mp3 ... ate K08.mp3.
+O kit nao traz arquivos de voz.
+
+Jeito facil: peca ao Claude "quero as vozes do exemplo". Ele gera pelo ElevenLabs com a lista
+episodios/cristal01_falas.json (comando: gerar_vozes.py falas episodios/cristal01.json --sim).
+
+Jeito manual: gere no servico de voz que preferir, com o texto de ROTEIROS/ROTEIRO_CRISTAL.md, salve aqui com
+esses nomes e rode na pasta do kit:
+No Windows: py ep_audio.py episodios/cristal01.json prep
+No Mac:     python3 ep_audio.py episodios/cristal01.json prep
