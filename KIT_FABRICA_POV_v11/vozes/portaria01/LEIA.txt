@@ -1,0 +1,10 @@
+Aqui ficam as vozes do exemplo da portaria, uma por fala, em MP3: L01.mp3, L02.mp3 ... ate L23.mp3.
+O kit nao traz arquivos de voz.
+
+Jeito facil: peca ao Claude "quero as vozes do exemplo da portaria". Ele gera pelo ElevenLabs com a lista
+episodios/portaria01_falas.json (comando: gerar_vozes.py falas episodios/portaria01.json --sim).
+
+Jeito manual: gere no servico de voz que preferir, com o texto de ROTEIROS/ROTEIRO_PORTARIA.md, salve aqui com
+esses nomes e rode na pasta do kit:
+No Windows: py ep_audio.py episodios/portaria01.json prep
+No Mac:     python3 ep_audio.py episodios/portaria01.json prep

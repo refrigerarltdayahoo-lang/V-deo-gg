@@ -1,0 +1,109 @@
+{
+  "sobre": "Lista de falas do exemplo Jonas, parte 1, para o gerar_vozes.py. Cada linha vira um MP3 em vozes/jonas01/ com o nome de \"arquivo\".",
+  "modelo": "eleven_v4",
+  "estabilidade": 0.3,
+  "elenco": {
+    "Você": "rapaz",
+    "Capitão": "homem_maduro",
+    "Marinheiro": "homem_animado",
+    "Jonas": "jonas"
+  },
+  "notas": "Jonas não tem receita pronta. Para criar a voz dele: gerar_vozes.py amostras jonas \"Middle-aged Brazilian man in his forties speaking native Brazilian Portuguese, calm, heavy and tired voice, low pitch, sincere, clean studio recording\" e depois salvar jonas N. No plano grátis do ElevenLabs (3 vagas de voz), troque \"jonas\" por uma das outras três vozes.",
+  "falas": [
+    {
+      "arquivo": "J01",
+      "quem": "Capitão",
+      "texto": "[shouting over a storm] Segura a vela! O vento virou!"
+    },
+    {
+      "arquivo": "J02",
+      "quem": "Você",
+      "texto": "[scared, shouting] De onde veio isso? O céu tava limpo!"
+    },
+    {
+      "arquivo": "J03",
+      "quem": "Marinheiro",
+      "texto": "[panicked, shouting] O barco vai partir no meio!"
+    },
+    {
+      "arquivo": "J04",
+      "quem": "Capitão",
+      "texto": "[commanding, shouting] Joga a carga no mar! Tudo!"
+    },
+    {
+      "arquivo": "J05",
+      "quem": "Marinheiro",
+      "texto": "[desperate, shouting] Cada um clama pro seu deus! Agora!"
+    },
+    {
+      "arquivo": "J06",
+      "quem": "Você",
+      "texto": "[urgent] Cadê o passageiro? O que subiu em Jope?"
+    },
+    {
+      "arquivo": "J07",
+      "quem": "Marinheiro",
+      "texto": "[shouting] Desceu pro porão!"
+    },
+    {
+      "arquivo": "J08",
+      "quem": "Você",
+      "texto": "[astonished, quiet] ...Ele tá dormindo?"
+    },
+    {
+      "arquivo": "J09",
+      "quem": "Capitão",
+      "texto": "[angry, urgent] Como você consegue dormir? Levanta e clama ao teu Deus!"
+    },
+    {
+      "arquivo": "J10",
+      "quem": "Marinheiro",
+      "texto": "[tense, firm] Vamos tirar a sorte. Alguém aqui trouxe essa desgraça."
+    },
+    {
+      "arquivo": "J11",
+      "quem": "Capitão",
+      "texto": "[stern] Quem é você? De onde você vem?"
+    },
+    {
+      "arquivo": "J12",
+      "quem": "Jonas",
+      "texto": "[calm, heavy] Sou hebreu. Eu adoro o Senhor, o Deus do céu, que fez o mar e a terra."
+    },
+    {
+      "arquivo": "J13",
+      "quem": "Jonas",
+      "texto": "[ashamed, quiet] E eu tô fugindo dele."
+    },
+    {
+      "arquivo": "J14",
+      "quem": "Marinheiro",
+      "texto": "[horrified] O que foi que você fez?!"
+    },
+    {
+      "arquivo": "J15",
+      "quem": "Capitão",
+      "texto": "[tense, urgent] O que a gente faz com você pro mar acalmar?"
+    },
+    {
+      "arquivo": "J16",
+      "quem": "Jonas",
+      "texto": "[resigned, calm] Me joguem no mar. Aí ele acalma. Eu sei que a culpa é minha."
+    },
+    {
+      "arquivo": "J17",
+      "quem": "Você",
+      "texto": "[shocked, quiet] Jogar um homem no mar...?"
+    },
+    {
+      "arquivo": "J18",
+      "quem": "Marinheiro",
+      "texto": "[determined, shouting] Vamos remar! Ainda dá pra voltar pra terra!"
+    },
+    {
+      "arquivo": "J19",
+      "quem": "Capitão",
+      "texto": "[desperate, shouting] Decidam logo! O barco não aguenta mais!"
+    }
+  ]
+}

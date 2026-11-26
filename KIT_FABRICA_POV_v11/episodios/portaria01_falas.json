@@ -1,0 +1,129 @@
+{
+  "sobre": "Lista de falas do exemplo A Portaria para o gerar_vozes.py. Cada linha vira um MP3 em vozes/portaria01/ com o nome de \"arquivo\". O texto é o que vai para a voz: direção em inglês entre colchetes só no começo e número por extenso.",
+  "modelo": "eleven_v4",
+  "estabilidade": 0.3,
+  "elenco": {
+    "Você": "rapaz",
+    "Interfone": "homem_maduro",
+    "Homem da porta": "homem_maduro",
+    "Entregador": "homem_animado"
+  },
+  "notas": "O Interfone e o Homem da porta usam a mesma voz de propósito: a dúvida do episódio depende disso.",
+  "falas": [
+    {
+      "arquivo": "L01",
+      "quem": "Você",
+      "texto": "[calm, tired] Portaria, boa noite."
+    },
+    {
+      "arquivo": "L02",
+      "quem": "Interfone",
+      "texto": "[low, tense] Hoje não deixa ninguém subir pro meu apartamento."
+    },
+    {
+      "arquivo": "L03",
+      "quem": "Você",
+      "texto": "[calm] Tudo bem, seu Álvaro. Ninguém sobe."
+    },
+    {
+      "arquivo": "L04",
+      "quem": "Interfone",
+      "texto": "[cold, slow] Ninguém. Nem se for eu."
+    },
+    {
+      "arquivo": "L05",
+      "quem": "Você",
+      "texto": "[confused, quiet] ...Nem se for ele?"
+    },
+    {
+      "arquivo": "L06",
+      "quem": "Você",
+      "texto": "[uneasy] A luz do oitavo tá piscando."
+    },
+    {
+      "arquivo": "L07",
+      "quem": "Entregador",
+      "texto": "[cheerful, loud] Entrega pro quinhentos e dois! Deixo aqui?"
+    },
+    {
+      "arquivo": "L08",
+      "quem": "Você",
+      "texto": "[calm] Pode deixar."
+    },
+    {
+      "arquivo": "L09",
+      "quem": "Homem da porta",
+      "texto": "[friendly, smiling] Boa noite! Esqueci a chave. Abre pra mim?"
+    },
+    {
+      "arquivo": "L10",
+      "quem": "Você",
+      "texto": "[confused] Seu Álvaro...? O senhor acabou de me ligar lá de cima."
+    },
+    {
+      "arquivo": "L11",
+      "quem": "Homem da porta",
+      "texto": "[friendly, surprised] Eu? Tô chegando do trabalho agora, rapaz."
+    },
+    {
+      "arquivo": "L12",
+      "quem": "Interfone",
+      "texto": "[whispering, urgent] Ele chegou, né? Não olha muito pra ele. Não abre."
+    },
+    {
+      "arquivo": "L13",
+      "quem": "Homem da porta",
+      "texto": "[curious, calm] Com quem você tá falando?"
+    },
+    {
+      "arquivo": "L14",
+      "quem": "Você",
+      "texto": "[scared, quiet] A câmera... não tem ninguém na câmera."
+    },
+    {
+      "arquivo": "L15",
+      "quem": "Interfone",
+      "texto": "[whispering, tense] Ele vai dizer que tá chovendo. Olha pro chão."
+    },
+    {
+      "arquivo": "L16",
+      "quem": "Homem da porta",
+      "texto": "[calm, insistent] Abre. Tá chovendo."
+    },
+    {
+      "arquivo": "L17",
+      "quem": "Você",
+      "texto": "[scared, whispering] Não tá chovendo..."
+    },
+    {
+      "arquivo": "L18",
+      "quem": "Você",
+      "texto": "[scared] Ele não tá em casa...? Então quem tá no oitocentos e quatro?"
+    },
+    {
+      "arquivo": "L19",
+      "quem": "Interfone",
+      "texto": "[cold, firm] Não lê o grupo. Escuta só a mim."
+    },
+    {
+      "arquivo": "L20",
+      "quem": "Homem da porta",
+      "texto": "[serious, low] Rapaz. Quem tá na minha casa?"
+    },
+    {
+      "arquivo": "L21",
+      "quem": "Você",
+      "texto": "[scared, quiet] ...Eu já atendi."
+    },
+    {
+      "arquivo": "L22",
+      "quem": "Interfone",
+      "texto": "[cold, calm] Tô descendo. Não abre pra ele."
+    },
+    {
+      "arquivo": "L23",
+      "quem": "Homem da porta",
+      "texto": "[desperate, shouting] Abre! Ele tá descendo! Abre essa porta!"
+    }
+  ]
+}

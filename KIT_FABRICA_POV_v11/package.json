@@ -1,0 +1,22 @@
+{
+  "name": "fabrica-pov",
+  "version": "0.1.0",
+  "private": true,
+  "license": "UNLICENSED",
+  "scripts": {
+    "studio": "remotion studio src/index.ts",
+    "render:portaria": "remotion render src/index.ts Ep01 out/portaria01_video.mp4 --concurrency=2",
+    "render:barco": "remotion render src/index.ts Jonas01 out/jonas01_video.mp4 --concurrency=2"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.533",
+    "@remotion/fonts": "4.0.533",
+    "react": "19.2.3",
+    "react-dom": "19.2.3",
+    "remotion": "4.0.533"
+  },
+  "devDependencies": {
+    "@types/react": "19.2.7",
+    "typescript": "5.9.3"
+  }
+}
