@@ -1,0 +1,21 @@
+{
+  "sobre": "Lista de falas do exemplo A Caixa que Pula, para o gerar_vozes.py. Cada linha vira um MP3 em vozes/caixa01/ com o nome de \"arquivo\".",
+  "modelo": "eleven_v4",
+  "estabilidade": 0.3,
+  "elenco": {
+    "Bia": "mulher_jovem",
+    "Jorge": "homem_animado",
+    "Davi": "rapaz"
+  },
+  "falas": [
+    {"arquivo": "C01", "quem": "Bia", "texto": "[confused] Campainha? Eu não pedi nada..."},
+    {"arquivo": "C02", "quem": "Jorge", "texto": "[cheerful] Entrega pra Bia! É frágil, hein."},
+    {"arquivo": "C03", "quem": "Bia", "texto": "[suspicious] Frágil? De quem é?"},
+    {"arquivo": "C04", "quem": "Jorge", "texto": "[laughing] Não tem remetente. Boa sorte!"},
+    {"arquivo": "C05", "quem": "Davi", "texto": "[shocked] Essa caixa... PULOU?!"},
+    {"arquivo": "C06", "quem": "Bia", "texto": "[pretending to be calm] Calma. Deve ser o vento."},
+    {"arquivo": "C07", "quem": "Davi", "texto": "[laughing, sarcastic] Vento, né?"},
+    {"arquivo": "C08", "quem": "Bia", "texto": "[annoyed] Davi. Abre você."},
+    {"arquivo": "C09", "quem": "Davi", "texto": "[panicked] Eu?! Nem pensar!"}
+  ]
+}

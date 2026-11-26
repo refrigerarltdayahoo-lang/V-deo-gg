@@ -1,0 +1,13 @@
+# Fabrica POV: dependencias do ep_audio.py e do gerar_vozes.py
+#
+# Os dois usam apenas a biblioteca padrao do Python 3. Nao ha pacote para instalar com o pip.
+# O gerar_vozes.py fala com a API do ElevenLabs pela urllib e le a chave do arquivo .env da pasta do kit.
+#
+# Programas externos que precisam estar instalados e no PATH (nao sao pacotes Python):
+#   ffmpeg e ffprobe: usados pelos comandos "prep", "mix", "confere" e "final" do ep_audio.py, e pelo "som"
+#   quando o episodio usa um arquivo de som proprio.
+#   No Windows: winget install Gyan.FFmpeg
+#   No Mac:     brew install ffmpeg
+#
+# Python 3.9 ou mais novo. No Windows o comando e "py"; no Mac, "python3".
+# Quem instala tudo isso normalmente e o proprio Claude (veja o LEIA-ME.html e o CLAUDE.md).

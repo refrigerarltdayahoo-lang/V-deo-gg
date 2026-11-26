@@ -1,0 +1,40 @@
+{
+  "sobre": "Vozes prontas do kit para o gerar_vozes.py. Cada receita é uma descrição para o Voice Design do ElevenLabs, com um texto de amostra em português e uma semente fixa, para a mesma receita dar vozes parecidas em qualquer conta. A voz criada fica na SUA conta do ElevenLabs e ocupa 1 vaga (no plano grátis são 3).",
+  "receitas": {
+    "rapaz": {
+      "titulo": "Rapaz de 25 anos, voz natural, calma e um pouco cansada",
+      "uso": "quem assiste (o \"você\" da série), protagonista jovem",
+      "descricao": "Young Brazilian man in his mid twenties, native Brazilian Portuguese speaker with a neutral Sao Paulo accent. Natural, warm, slightly tired conversational voice, medium pitch, clear diction. Clean studio recording, no background noise.",
+      "texto": "Portaria, boa noite. Pois é, hoje o movimento tá fraco, mas daqui a pouco começa a chegar gente do trabalho. Se precisar de alguma coisa, é só chamar no interfone que eu atendo rapidinho.",
+      "semente": 4101
+    },
+    "homem_maduro": {
+      "titulo": "Homem de 50 anos, voz grave, séria e controlada",
+      "uso": "morador misterioso, chefe, capitão, vilão calmo",
+      "descricao": "Brazilian man in his fifties, native Brazilian Portuguese speaker. Deep, low, serious voice, calm and controlled, slightly cold and authoritative. Clear diction. Clean studio recording, no background noise.",
+      "texto": "Escuta bem o que eu vou te dizer. Hoje à noite ninguém sobe para o meu apartamento. Ninguém mesmo, entendeu? Não importa o que falarem, não importa quem aparecer aí embaixo.",
+      "semente": 4102
+    },
+    "homem_animado": {
+      "titulo": "Homem de 35 anos, voz animada, fala alto e rápido",
+      "uso": "entregador, amigo, marinheiro, colega de trabalho",
+      "descricao": "Brazilian man in his thirties, native Brazilian Portuguese speaker with a carioca accent. Energetic, cheerful, loud and fast-talking voice, friendly and expressive, medium pitch. Clean studio recording, no background noise.",
+      "texto": "Opa, boa noite! Entrega aqui pro quinto andar, viu? Tá pesadinha, então eu deixo aqui do lado da porta mesmo. Ô chuva chata hoje, hein! Valeu, meu amigo, até amanhã!",
+      "semente": 4103
+    },
+    "mulher_jovem": {
+      "titulo": "Mulher de 25 anos, voz clara, expressiva e simpática",
+      "uso": "moradora, amiga, cliente, protagonista jovem",
+      "descricao": "Young Brazilian woman in her mid twenties, native Brazilian Portuguese speaker with a neutral accent. Bright, expressive, friendly voice, medium-high pitch, natural and conversational. Clean studio recording, no background noise.",
+      "texto": "Oi, desculpa a hora! Eu moro no quinto andar e esqueci minha chave lá em cima. Você consegue abrir pra mim rapidinho? Juro que não vou demorar, é só pegar e já desço de novo.",
+      "semente": 4104
+    },
+    "mulher_madura": {
+      "titulo": "Mulher de 50 anos, voz firme e calorosa",
+      "uso": "gerente, síndica, mãe, médica, policial",
+      "descricao": "Brazilian woman in her fifties, native Brazilian Portuguese speaker. Warm but firm voice, medium-low pitch, confident and clear, like a strict but caring manager. Clean studio recording, no background noise.",
+      "texto": "Presta atenção, porque eu só vou falar uma vez. Aqui as regras valem para todo mundo, sem exceção. Se alguém pedir para você quebrar uma delas, você me liga antes de fazer qualquer coisa.",
+      "semente": 4105
+    }
+  }
+}

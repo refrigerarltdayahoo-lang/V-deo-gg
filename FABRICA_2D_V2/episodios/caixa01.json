@@ -1,0 +1,28 @@
+{
+  "nome": "caixa01",
+  "voz_dir": "vozes/caixa01",
+  "prefixo": "C",
+  "slots": [[0.6, 2.6], [4.2, 6.4], [7.2, 9.0], [9.2, 11.2], [13.0, 15.0], [15.2, 17.0], [19.6, 21.4], [22.2, 24.0], [24.1, 25.6]],
+  "arq": [1, 2, 3, 4, 5, 6, 7, 8, 9],
+  "fx": {},
+  "pausas": [],
+  "saltos": [],
+  "pre": 0,
+  "base": 33,
+  "atempo": 1.06,
+  "folga": 0.3,
+  "ts_out": "src/caixa01_vozes.ts",
+  "volume_cama": 0.5,
+  "cama": {"tipo": "sala", "final": 28.0, "ganho_db": -4},
+  "nivelar_falas": -16,
+  "ducking": true,
+  "sons_da_fisica": true,
+  "volume_fisica": 1.0,
+  "eventos": [
+    ["toque", 0.2, 0.8, "historia"],
+    ["batida", 25.95, 0.9, "historia"],
+    ["batida", 26.45, 0.9, "historia"],
+    ["batida", 26.95, 1.0, "historia"],
+    ["impacto", 28.0, 0.8, "historia"]
+  ]
+}

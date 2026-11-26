@@ -1,0 +1,10 @@
+Aqui ficam as vozes do exemplo A Caixa que Pula, uma por fala, em MP3: C01.mp3, C02.mp3 ... ate C09.mp3.
+O kit nao traz arquivos de voz.
+
+Jeito facil: peca ao Claude "quero as vozes do exemplo". Ele gera pelo ElevenLabs com a lista
+episodios/caixa01_falas.json (comando: gerar_vozes.py falas episodios/caixa01.json --sim).
+
+Jeito manual: gere no servico de voz que preferir, com o texto de ROTEIROS/ROTEIRO_CAIXA.md, salve aqui com
+esses nomes e rode na pasta do kit:
+No Windows: py ep_audio.py episodios/caixa01.json prep
+No Mac:     python3 ep_audio.py episodios/caixa01.json prep

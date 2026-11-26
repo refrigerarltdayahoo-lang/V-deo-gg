@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fábrica 2D v2: comece aqui</title>
+<style>
+  @font-face { font-family: "Inter Kit"; src: url("public/fontes/inter-latin-800-normal.woff2") format("woff2"); font-weight: 800; }
+  @font-face { font-family: "Inter Kit"; src: url("public/fontes/inter-latin-500-normal.woff2") format("woff2"); font-weight: 500; }
+  :root {
+    --fundo-a: #cfe2fd; --fundo-b: #a9c8f6; --tinta: #1f3466; --suave: #4b5f8f; --cartao: #ffffff;
+    --azul: #3f6fb5; --amarelo: #f4c04e; --vermelho: #e2524a; --verde: #3fae6f; --lilas: #9b7fd6;
+    --sombra: 0 18px 40px rgba(31, 52, 102, 0.16), 0 3px 8px rgba(31, 52, 102, 0.08);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; color: var(--tinta); font-family: "Inter Kit", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; font-weight: 500;
+    background: linear-gradient(180deg, var(--fundo-a), var(--fundo-b)) fixed; line-height: 1.55;
+  }
+  main { max-width: 980px; margin: 0 auto; padding: 48px 20px 80px; }
+  h1, h2, h3, b { font-weight: 800; }
+  .topo { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 32px; align-items: center; margin-bottom: 40px; }
+  .selo { display: inline-block; background: var(--vermelho); color: #fff; font-weight: 800; padding: 6px 18px 8px; border-radius: 999px; transform: rotate(-3deg);
+    box-shadow: inset 0 -4px 0 rgba(0,0,0,.15), inset 0 3px 0 rgba(255,255,255,.25), 0 6px 0 rgba(0,0,0,.12); letter-spacing: .5px; }
+  h1 { font-size: clamp(40px, 6vw, 64px); line-height: 1.02; margin: 18px 0 14px; letter-spacing: -1px; }
+  .lead { font-size: 20px; color: var(--suave); margin: 0 0 18px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 10px; }
+  .chip { background: rgba(255,255,255,.7); border-radius: 999px; padding: 6px 14px; font-size: 15px; box-shadow: 0 2px 0 rgba(31,52,102,.08); }
+  .capa { border-radius: 32px; overflow: hidden; box-shadow: var(--sombra); transform: rotate(1.5deg); background: #fff; }
+  .capa img { display: block; width: 100%; height: auto; }
+  .cartao { background: var(--cartao); border-radius: 28px; padding: 28px 30px; box-shadow: var(--sombra); margin: 22px 0; }
+  .passos { display: grid; gap: 18px; counter-reset: passo; }
+  .passo { display: grid; grid-template-columns: 64px 1fr; gap: 18px; align-items: start; }
+  .num { width: 64px; height: 64px; border-radius: 20px; display: grid; place-items: center; color: #fff; font-weight: 800; font-size: 30px;
+    box-shadow: inset 0 -6px 0 rgba(0,0,0,.16), inset 0 5px 0 rgba(255,255,255,.28), 0 8px 16px rgba(31,52,102,.18); }
+  .n1 { background: var(--azul); } .n2 { background: var(--amarelo); color: #4a3510; } .n3 { background: var(--verde); }
+  .passo h3 { margin: 6px 0 6px; font-size: 22px; }
+  .passo p { margin: 0 0 8px; }
+  code { font-family: inherit; font-weight: 800; background: #eef3fd; color: var(--azul); padding: 2px 10px; border-radius: 10px; white-space: nowrap; }
+  h2 { font-size: 30px; margin: 46px 0 6px; letter-spacing: -.5px; }
+  .sub { color: var(--suave); margin: 0 0 18px; }
+  .galeria { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  .galeria figure { margin: 0; background: #fff; border-radius: 24px; overflow: hidden; box-shadow: var(--sombra); }
+  .galeria img { display: block; width: 100%; height: auto; aspect-ratio: 9 / 16; object-fit: cover; }
+  .galeria figcaption { padding: 12px 16px 14px; font-weight: 800; }
+  .galeria figcaption span { display: block; font-weight: 500; color: var(--suave); font-size: 14px; }
+  .tres { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  .tres .cartao { margin: 0; }
+  .icone { font-size: 34px; line-height: 1; }
+  ul { padding-left: 20px; margin: 8px 0 0; } li { margin: 6px 0; }
+  .aviso { background: #fff7e3; border-left: 8px solid var(--amarelo); }
+  footer { text-align: center; color: var(--suave); margin-top: 40px; font-size: 15px; }
+  @media (max-width: 760px) {
+    .topo, .tres { grid-template-columns: 1fr; }
+    .galeria { grid-template-columns: repeat(2, 1fr); }
+    .capa { transform: none; max-width: 360px; margin: 0 auto; }
+    .passo { grid-template-columns: 52px 1fr; } .num { width: 52px; height: 52px; font-size: 24px; border-radius: 16px; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <section class="topo">
+    <div>
+      <span class="selo">FÁBRICA 2D v2</span>
+      <h1>Desenho com cara de 3D, física de verdade.</h1>
+      <p class="lead">Episódios verticais em terceira pessoa: o público vê os personagens inteiros andando, pulando, pegando e jogando coisas. Nada atravessa nada, tudo cai do jeito certo. Quem monta tudo é o Claude: você só conversa e clica.</p>
+      <div class="chips">
+        <span class="chip">🎬 1080 × 1920</span><span class="chip">🧱 colisão e gravidade</span><span class="chip">🗣️ vozes ElevenLabs</span><span class="chip">🗳️ voto no final</span>
+      </div>
+    </div>
+    <div class="capa"><img src="fotos/exemplo.jpg" alt="Quadro do exemplo A Caixa que Pula: a caixa acerta a Bia e ela cai no sofá"></div>
+  </section>
+
+  <div class="cartao">
+    <div class="passos">
+      <div class="passo">
+        <div class="num n1">1</div>
+        <div>
+          <h3>Baixe o app do Claude</h3>
+          <p>Entre em <b>claude.com/download</b>, baixe a versão do seu computador (Windows ou Mac), instale e entre na sua conta. No alto da barra da esquerda, clique na aba <b>Code</b> (Código).</p>
+        </div>
+      </div>
+      <div class="passo">
+        <div class="num n2">2</div>
+        <div>
+          <h3>Abra a pasta do kit</h3>
+          <p>Descompacte o kit. Windows: botão direito no arquivo, <b>Extrair Tudo</b>. Mac: dois cliques no arquivo.</p>
+          <p>No Claude, embaixo da caixa de texto, clique no primeiro botão e escolha <b>Local</b>. Depois clique no botão da pasta, escolha <b>Open folder…</b> (Abrir pasta…) e selecione a pasta <b>FABRICA_2D_V2</b>, a que tem este LEIA-ME dentro.</p>
+        </div>
+      </div>
+      <div class="passo">
+        <div class="num n3">3</div>
+        <div>
+          <h3>Escreva <code>começar</code></h3>
+          <p>O Claude explica tudo e instala a fábrica sozinho. Quando aparecer um pedido de permissão, leia a frase que ele escreveu e clique em <b>Permitir</b> (Allow). No Windows, se uma janela perguntar se o programa pode fazer alterações, clique em <b>Sim</b>.</p>
+          <p>Quando ele disser <b>"Pronto! Sua fábrica está funcionando."</b>, o vídeo de exemplo abre sozinho. Para fazer o seu, escreva <code>quero fazer um episódio</code>.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <h2>O que vem na fábrica</h2>
+  <p class="sub">Tudo desenhado por código, com volume e sombra. Peça ao Claude: <code>me mostra os personagens</code>.</p>
+  <div class="galeria">
+    <figure><img src="fotos/personagens.jpg" alt="Folha de personagens"><figcaption>Personagens<span>cada um é uma lista de cores</span></figcaption></figure>
+    <figure><img src="fotos/expressoes.jpg" alt="Folha de expressões"><figcaption>Expressões<span>8 caras e a boca que fala sozinha</span></figcaption></figure>
+    <figure><img src="fotos/poses.jpg" alt="Folha de poses"><figcaption>Poses e ações<span>acenar, apontar, sentar, segurar</span></figcaption></figure>
+    <figure><img src="fotos/casa.jpg" alt="Folha de móveis e objetos"><figcaption>Casa e objetos<span>o que você vê é o que bate</span></figcaption></figure>
+    <figure><img src="fotos/rua.jpg" alt="Folha de rua e cidade"><figcaption>Rua e cidade<span>dia, tarde e noite</span></figcaption></figure>
+    <figure><img src="fotos/natureza.jpg" alt="Folha de natureza"><figcaption>Natureza<span>céu, montanhas, árvores</span></figcaption></figure>
+  </div>
+
+  <h2>Física de verdade</h2>
+  <p class="sub">A física roda do começo ao fim e o vídeo sai sempre igual.</p>
+  <div class="tres">
+    <div class="cartao"><div class="icone">🧱</div><h3>Nada atravessa</h3><p>Personagem não entra em parede, mesa nem em outro personagem. Caixa leve é empurrada; caixa pesada não sai do lugar.</p></div>
+    <div class="cartao"><div class="icone">🏀</div><h3>Tudo cai certo</h3><p>Peso, atrito e quique. A bola quica e rola, a caixa cai em cima da mesa, quem leva uma pancada forte cai sozinho.</p></div>
+    <div class="cartao"><div class="icone">🔊</div><h3>Som no lugar</h3><p>Cada batida, quique, queda e passo vira som no instante exato em que acontece.</p></div>
+  </div>
+
+  <div class="cartao">
+    <h3>O que você precisa</h3>
+    <ul>
+      <li>Um computador com Windows 10 ou 11, ou um Mac (funciona melhor com chip Apple, M1 ou mais novo).</li>
+      <li>Uma assinatura paga do Claude que inclui o Claude Code: Pro, Max, Team ou Enterprise. O plano grátis não abre a aba Code.</li>
+      <li>Uma conta no ElevenLabs, para as vozes. A grátis serve para começar e testar; ela não inclui licença comercial.</li>
+      <li>Internet, uns 5 GB livres e uns 30 minutos na primeira vez.</li>
+    </ul>
+  </div>
+
+  <div class="cartao aviso">
+    <h3>Se travar</h3>
+    <ul>
+      <li>O Claude parou no meio? Escreva <code>continuar</code>.</li>
+      <li>Fechou o app? Abra de novo, clique na mesma conversa na barra da esquerda e escreva <code>continuar</code>.</li>
+      <li>Não deixe a pasta do kit no OneDrive, num pendrive ou num HD externo. A pasta Downloads funciona.</li>
+      <li>Deu problema? Me chama no direct e mande um print da tela.</li>
+    </ul>
+  </div>
+
+  <footer>Quem quiser ver as engrenagens: pasta <b>para_curiosos</b>. Licença de uso em <b>LICENCA.md</b>.</footer>
+</main>
+</body>
+</html>
