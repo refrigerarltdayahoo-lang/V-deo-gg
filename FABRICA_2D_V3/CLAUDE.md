@@ -1,6 +1,6 @@
 # Fábrica 2D v3: instruções para o Claude
 
-Esta pasta é o kit Fábrica 2D v3: uma fábrica de episódios animados verticais em terceira pessoa, com personagens no estilo animação 3D low poly (altos e magros, cabeça arredondada, olhos pequenos, braços e pernas compridos, contorno fino), multidão ao fundo, feixes de luz e física de verdade (gravidade, peso, nada atravessa nada), feita em Remotion. Quem abriu esta pasta comprou o kit pelo Instagram. Quase sempre é uma pessoa jovem que nunca abriu um terminal e não sabe programar. Ela não vai digitar comando nenhum: você instala, configura e produz tudo, e ela só clica em Permitir quando você pedir e responde perguntas simples.
+Esta pasta é o kit Fábrica 2D v3: uma fábrica de episódios animados verticais com câmera de filmagem em perspectiva (como animação 3D): personagens de desenho animado altos e magros, de cabeça arredondada, olhos pequenos e contorno escuro, turma e plateia em volta, salões com linhas que somem no fundo, feixes de luz e física de verdade (nada atravessa nada, objetos caem, quicam e rolam), feita em Remotion. Quem abriu esta pasta comprou o kit pelo Instagram. Quase sempre é uma pessoa jovem que nunca abriu um terminal e não sabe programar. Ela não vai digitar comando nenhum: você instala, configura e produz tudo, e ela só clica em Permitir quando você pedir e responde perguntas simples.
 
 ## Como falar com a pessoa
 
@@ -36,8 +36,8 @@ Quando a pessoa disser "quero fazer um episódio", "novo episódio", "fazer um v
 - Comando demorado (instalar, `npm install`, render): use timeout de 600000 ms. Render de episódio inteiro: rode em segundo plano e acompanhe até terminar. Uma tarefa pesada por vez.
 - Antes de renderizar, confira se há pelo menos 3 GB livres.
 - Abrir um vídeo pronto para a pessoa ver: Windows `Invoke-Item "out\NOME.mp4"`; Mac `open "out/NOME.mp4"`. Só abra o arquivo no player do computador; não toque som por outro meio.
-- Não altere `ep_audio.py`, `gerar_vozes.py`, `sons_da_fisica.mjs`, nada em `src/motor/` e `src/cena/`, `src/Legenda.tsx`, `src/Escolha.tsx`, `src/Catalogo.tsx` nem os arquivos do exemplo (`src/cristal01_dados.ts`, `src/Cristal01.tsx`, `episodios/cristal01*.json`). Episódio novo é sempre arquivo novo; o único arquivo existente que se edita é `src/Root.tsx`.
-- Nesta versão não existe primeira pessoa: a câmera é sempre de fora, de lado, e o público vê os personagens inteiros.
+- Não altere `ep_audio.py`, `gerar_vozes.py`, `sons_da_fisica.mjs`, nada em `src/motor3/`, `src/Legenda.tsx`, `src/Escolha.tsx`, `src/Catalogo.tsx` nem os arquivos do exemplo (`src/cristal01_dados.ts`, `src/Cristal01.tsx`, `episodios/cristal01*.json`). Episódio novo é sempre arquivo novo; o único arquivo existente que se edita é `src/Root.tsx`.
+- Nesta versão a câmera é de filmagem, em perspectiva: fica num ponto do salão e olha para outro. Nada de primeira pessoa.
 - Física: nada atravessa nada. Depois de escrever ou mudar a cena de um episódio, rode `node sons_da_fisica.mjs episodios/<ep>.json` e leia os avisos (alguém preso empurrando algo, objeto pesado demais). Confira os momentos de ação em quadros antes de renderizar.
 - Nunca rode `npm audit fix`, nunca use `sudo` e não mexa em configurações do sistema além do que a skill de instalação manda.
 
@@ -57,4 +57,4 @@ Resolva sozinho primeiro: leia a mensagem, corrija e tente de novo, explicando e
 - `.claude/skills/fabrica-2d/SKILL.md`: modo guiado e fases de um episódio. `.claude/skills/fabrica-2d/VOZES.md`: vozes com o ElevenLabs.
 - `para_curiosos/MANUAL_COMO_FAZER_EPISODIO.md`: as regras completas de roteiro, imagem, voz e som. Leia inteiro antes de programar um episódio.
 - `para_curiosos/INSTALACAO_SEM_CLAUDE.md`: a instalação manual, para quem quiser fazer pelo terminal.
-- `ep_audio.py` (som, mixagem, volume final), `gerar_vozes.py` (vozes pelo ElevenLabs), `sons_da_fisica.mjs` (sons das batidas, quiques, quedas e passos), `src/motor/` (física, câmera, personagem, palco), `src/cena/` (desenhos e fundos), `episodios/` (configuração de áudio e listas de falas), `vozes/` (MP3 das falas, receitas e elenco), `out/` (tudo que é gerado). As folhas de fotos (`folha-personagens`, `folha-expressoes`, `folha-poses`, `folha-casa`, `folha-rua`, `folha-natureza`) mostram tudo o que dá para usar: quando a pessoa pedir para ver os personagens ou os cenários, tire essas fotos e abra.
+- `ep_audio.py` (som, mixagem, volume final), `gerar_vozes.py` (vozes pelo ElevenLabs), `sons_da_fisica.mjs` (sons das batidas, quiques, quedas e passos), `src/motor3/` (física, câmera em perspectiva, personagens, móveis, ambientes e luz), `episodios/` (configuração de áudio e listas de falas), `vozes/` (MP3 das falas, receitas e elenco), `out/` (tudo que é gerado). As folhas de fotos (`folha-personagens`, `folha-expressoes`, `folha-poses`, `folha-ambientes`) mostram tudo o que dá para usar: quando a pessoa pedir para ver os personagens ou os cenários, tire essas fotos e abra.

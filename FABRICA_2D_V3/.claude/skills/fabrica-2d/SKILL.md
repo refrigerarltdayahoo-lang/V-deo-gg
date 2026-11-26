@@ -1,6 +1,6 @@
 ---
 name: fabrica-2d
-description: Faz um episódio novo da Fábrica 2D v3 (série animada vertical em terceira pessoa, personagens com cara de 3D e física de verdade, em Remotion), do roteiro ao vídeo final com vozes do ElevenLabs. Começa por um modo guiado de no máximo 5 perguntas simples. Use quando a pessoa disser quero fazer um episódio, novo episódio, fazer um vídeo, ou pedir para ajustar, renderizar ou trocar a voz de um episódio.
+description: Faz um episódio novo da Fábrica 2D v3 (série animada vertical com câmera em perspectiva, personagens de desenho animado 3D, turma ao fundo e física de verdade, em Remotion), do roteiro ao vídeo final com vozes do ElevenLabs. Começa por um modo guiado de no máximo 5 perguntas simples. Use quando a pessoa disser quero fazer um episódio, novo episódio, fazer um vídeo, ou pedir para ajustar, renderizar ou trocar a voz de um episódio.
 ---
 
 # Fábrica 2D v3: fazer um episódio
@@ -33,7 +33,7 @@ Regras das perguntas:
 - Se ela disser "não sei", "tanto faz" ou "você escolhe", proponha uma resposta boa e siga.
 - Se ela mandar uma ideia inteira de uma vez, não faça pergunta nenhuma além das que faltarem de verdade.
 - Não pergunte nome de arquivo, duração, cores nem detalhes técnicos: você decide.
-- Se a pessoa quiser ver os personagens, as poses ou os cenários antes, tire as folhas de fotos (`npx remotion still src/index.ts folha-personagens out/fotos/folha-personagens.png`, e `folha-expressoes`, `folha-poses`, `folha-casa`, `folha-rua`, `folha-natureza`) e abra para ela.
+- Se a pessoa quiser ver os personagens, as poses ou os cenários antes, tire as folhas de fotos (`npx remotion still src/index.ts folha-personagens out/fotos/folha-personagens.png`, e `folha-expressoes`, `folha-poses`, `folha-ambientes`) e abra para ela.
 
 ### 3. Proponha o roteiro curto
 
@@ -76,10 +76,10 @@ A ordem é a da seção 9 do manual. Regras de comando (Windows e Mac): um coman
 Decida e anote em `episodios/<ep>_progresso.txt`:
 
 - Nome curto do episódio, sem espaço e sem acento (ex.: `vizinho01`); o componente leva maiúscula (`Vizinho01`).
-- A linha da cena: onde fica cada móvel, cada objeto e cada personagem em x (metros), deixando espaço para ninguém precisar atravessar ninguém (seção 3.5 do manual).
-- As ações físicas com tempo, massa e velocidade (calcule voos com a seção 3.5).
+- A planta do salão vista de cima: onde fica cada móvel, figurante, objeto e personagem em x e z (metros), com corredores livres para quem anda (seção 3 do manual).
+- As ações físicas com tempo, massa e velocidade .
 - As falas com início e fim; legenda nova a cada 2 a 3 segundos.
-- A câmera: chaves com x, z e transição; plano mais fechado nos momentos de ação.
+- A câmera: de onde filma e para onde olha em cada plano (seção 4.3); quem fala virado para a câmera.
 - Tela de voto: uma palavra por opção, a frase de cada botão, um emoji comum para cada botão (nada lançado de 2020 em diante) e o rodapé.
 
 ### Fase 2: dados, desenho e conferência da física

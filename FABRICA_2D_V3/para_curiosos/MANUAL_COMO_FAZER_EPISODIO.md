@@ -6,138 +6,74 @@ Manual para quem vai montar um episódio novo, seja você, seja o Claude trabalh
 
 ## 1. O que é
 
-Série animada vertical (1080x1920, 30 quadros por segundo) em **terceira pessoa**: a câmera olha a cena de lado, como um palco, e o público vê os personagens inteiros. Não existe primeira pessoa nesta versão.
+Série animada vertical (1080x1920, 30 quadros por segundo) com **câmera de filmagem em perspectiva**: ela fica num ponto do salão e olha para outro, como num filme de animação 3D. Quem está perto aparece grande; quem está longe, pequeno e desfocado. Chão e paredes têm linhas que somem no fundo, e a luz entra em feixe.
 
-- **Estilo animação 3D.** Personagens altos e magros, cabeça arredondada, olhos pequenos e juntos, boca em "o" quando falam, braços e pernas compridos, contorno fino e luz suave. Com `manga: "curta"` e `gola`, a camiseta ganha o friso na manga e na gola. Cenas com profundidade: multidão em fileiras ao fundo, névoa e feixes de luz.
-- **Física de verdade.** Gravidade, peso, atrito e quique. Nada atravessa nada: personagem não entra em parede, mesa ou outro personagem; caixa cai e fica em cima da mesa; bola quica e rola; personagem atingido com força cai sozinho.
-- **Sempre igual.** A física roda do começo ao fim e guarda a posição de tudo em cada quadro. Renderizar duas vezes dá o mesmo vídeo.
+- **Personagens de desenho animado 3D.** Altos e magros, cabeça arredondada, olhos pequenos e juntos, boca em "o" quando falam ou cantam, braços e pernas compridos. Cada peça tem a sombra chapada do lado direito (a luz vem da esquerda) e contorno escuro. Viram para qualquer lado: de frente, de lado e de costas.
+- **Turma e plateia.** Figurantes parados enchem a cena e ocupam espaço: ninguém passa por dentro deles.
+- **Física de verdade.** O chão é visto de cima: ninguém atravessa ninguém, nem móvel, nem figurante. Objetos caem com gravidade, quicam, rolam e param com atrito; quem leva uma pancada forte de um objeto cai sozinho.
+- **Sempre igual.** A física roda do começo ao fim e guarda tudo em cada quadro.
 - Cada episódio termina com um voto de uma palavra.
 
 ## 2. Os arquivos de um episódio
 
-Um episódio chamado `<ep>` (curto, sem espaço e sem acento, por exemplo `mercado01`) tem:
-
 | Arquivo | O que tem |
 |---|---|
-| `src/<ep>_dados.ts` | Os dados: `BASE`, `VOTO`, `PAUSAS`, `FALAS`, a `CENA` física (sólidos, objetos, personagens e ações) e `TEMPO`. Sem desenho. |
-| `src/<Ep>.tsx` | O desenho: aparência dos personagens (`VISUAIS`), câmera (`CAMERA`), fundo (parede, céu, chão), legenda, etiquetas e voto. Nome com a primeira letra maiúscula e diferente do arquivo de dados além da maiúscula: `Mercado01.tsx` e `mercado01_dados.ts`. |
-| `src/<ep>_vozes.ts` | Começa com `export const EXTRAS: number[] = [];` e é reescrito pelo `prep`. |
-| `episodios/<ep>.json` | Configuração de som (mesmo formato da seção 8). |
-| `episodios/<ep>_falas.json` | Quem fala e o texto de cada voz (para o `gerar_vozes.py`). |
-| `vozes/<ep>/` | Os MP3 das falas. |
-| `src/Root.tsx` | Duas linhas por episódio: o `import` e a `<Composition>`. É o único arquivo existente que se edita. |
+| `src/<ep>_dados.ts` | `BASE`, `VOTO`, `PAUSAS`, `FALAS` e a `CENA` (sólidos, objetos, personagens, figurantes e ações) e, no fim, `TEMPO`. |
+| `src/<Ep>.tsx` | O desenho: `VISUAIS` (roupa de cada um), o ambiente (`Ambiente`), a câmera (`CAMERA`), luz, legenda, etiquetas e voto. Nome com maiúscula e diferente do arquivo de dados além da maiúscula. |
+| `src/<ep>_vozes.ts`, `episodios/<ep>.json`, `episodios/<ep>_falas.json`, `vozes/<ep>/` | Iguais aos da seção 8 e da seção 5. |
+| `src/Root.tsx` | Duas linhas por episódio. É o único arquivo existente que se edita. |
 
-Leia o exemplo antes de começar: `src/cristal01_dados.ts` e `src/Cristal01.tsx` (O Cristal).
+Leia o exemplo antes: `src/cristal01_dados.ts` e `src/Cristal01.tsx` (O Cristal). Não altere `src/motor3/`, `src/Legenda.tsx`, `src/Escolha.tsx`, `src/Catalogo.tsx`, `ep_audio.py`, `gerar_vozes.py`, `sons_da_fisica.mjs` nem os arquivos do exemplo.
 
-Não altere `src/motor/`, `src/cena/`, `src/Legenda.tsx`, `src/Escolha.tsx`, `ep_audio.py`, `gerar_vozes.py`, `sons_da_fisica.mjs` nem os arquivos do exemplo. Faltou um desenho? Crie no arquivo do episódio (seção 4.3).
+## 3. A cena (`CENA`)
 
-## 3. A física (`CENA`)
+Medidas em metros. **x** para a direita, **z** para o fundo (longe da câmera), **y** para cima. O chão fica em y = 0. O salão do exemplo vai de x = -4,5 a 4,5 e de z = 0 a 14. Personagem adulto: 1,92 m de altura, ocupa um círculo de 0,27 m de raio no chão.
 
-Medidas em metros, quilos e segundos. x cresce para a direita, y para cima, o chão fica em 0. O personagem adulto tem 1,92 m de altura e 0,68 m de largura (escala 1).
+- `limites: [xMin, xMax, zMin, zMax]`: paredes invisíveis.
+- **Sólidos** `{ id, desenho, x, z, w, d, h, y?, cor?, texto?, fundo? }`: caixa parada no chão, com largura `w` (x), fundura `d` (z) e altura `h`. `fundo: true` é enfeite sem colisão (estandarte, tocha, janela, quadro, porta na parede do fundo: use `z` igual à parede e `y` para a altura).
+- **Objetos** `{ id, desenho, x, z, y?, r, h?, massa, quique?, cor?, texto? }`: base redonda de raio `r`. Se começa em cima de um sólido (cristal no pedestal), fica em cima dele sozinho.
+- **Atores** `{ id, x, z, olha?, escala?, derruba? }`: `olha` em graus (0 = de frente para a câmera, 90 = para a direita, -90 = para a esquerda, 180 = de costas). `escala` 0,8 para criança.
+- **Figurantes** `{ x, z, olha?, escala?, semente? }`: turma, plateia, guardas parados. Ocupam espaço.
 
-```ts
-export const CENA: Cena = {
-  limites: [-5, 5],              // paredes invisíveis nas pontas (ninguém sai da cena sem querer)
-  solidos: [ ... ],              // o que não se mexe
-  objetos: [ ... ],              // o que cai, rola e é empurrado
-  atores: [ ... ],               // os personagens
-  acoes: [ ... ],                // o que acontece e quando (segundos do roteiro)
-};
-```
-
-### 3.1 Sólidos (não se mexem)
-
-`{ id, desenho, x, y?, w, h, cor?, texto?, atrito?, quique?, assento?, fundo? }`: `x` é o centro, `y` é a base (padrão: no chão), `w` e `h` são largura e altura. **O desenho tem o mesmo tamanho da colisão: o que você vê é o que bate.**
-
-- `assento: true` (sofá, cadeira, banco): o personagem passa na frente dele, pode sentar, e quem cai por cima fica em cima. Objetos batem nele sempre.
-- `fundo: true` (janela, quadro, porta, luminária encostada na parede): só enfeite, sem colisão, desenhado atrás de tudo.
-- Mesa, estante, banco, sofá e cadeira têm colisão por partes (tampo e pés): uma bola passa por baixo da mesa.
-- Sem `desenho`, o sólido é invisível (degrau escondido, parede invisível).
-
-Tamanhos que funcionam: mesa 1,1 x 0,78; cadeira 0,5 x 0,95; sofá 1,9 x 0,9; estante 0,9 x 1,8; balcão 1,6 x 1,05; porta 1,0 x 2,15; janela 1,5 x 1,1 (com `y` de 1,0); geladeira 0,75 x 1,8; poste 0,4 x 3,2; árvore 1,6 x 3,2; carro 2,6 x 1,2; casa 4 x 3,6.
-
-### 3.2 Objetos (caem, rolam, são pegos)
-
-`{ id, desenho?, forma?, x, y?, w?, h?, r?, massa, atrito?, quique?, ang?, cor?, texto? }`: `forma: "bola"` usa `r` (raio); sem forma é caixa (`w` e `h`). `y` é a base. `massa` em quilos manda em tudo: uma caixa de 8 kg o personagem empurra e levanta; uma de 200 kg ele não move, tenta por 2 s e desiste (aparece um aviso).
-
-Massas de referência: bola 0,4; livro 1; fruta 0,2; caixa de papelão 5 a 10; mala 15; caixa pesada 60 a 200. `quique`: 0 não quica, 0,6 é uma bola, 0,85 quica muito. Personagem só levanta até 35 kg (vezes `forca`).
-
-### 3.3 Personagens (`atores`)
-
-`{ id, x, y?, olha?, escala?, massa?, forca?, sentado?, deFrente?, derruba? }`. `olha`: 1 direita, -1 esquerda. `escala`: 1 adulto, 0,75 criança. `sentado: "sofa"` começa sentado. `derruba`: velocidade (m/s) de um objeto que derruba o personagem sozinho (padrão 4; 0 = nunca cai).
-
-### 3.4 Ações (`acoes`)
-
-Cada ação tem `t` (segundos do roteiro) e `quem` (personagem) ou `objeto`. Escreva só os campos da ação. Várias ações podem ter o mesmo `t`.
+**Ações** (`{ t, quem }` ou `{ t, objeto }`, em segundos do roteiro):
 
 | Ação | O que faz |
 |---|---|
-| `anda: x` | Anda até x (1,3 m/s; `vel` troca). Para sozinho, sem escorregar. Se algo estiver no caminho, empurra (se for leve) ou para. |
-| `corre: x` | Corre até x (3,6 m/s). |
-| `para: true` | Para onde está. |
-| `pula: altura, ate?: x` | Pula (0,3 a 1,2 m). Com `ate`, cai perto de x. Quem pula em cima de algo fica em cima. |
-| `vira: 1, -1 ou 0` | Vira para a direita, a esquerda ou de frente para a câmera. |
-| `pega: "id"` | Pega o objeto (anda até ele se estiver longe). Leva na frente do corpo; o objeto continua batendo nas coisas. |
-| `solta: true` | Solta o que está segurando (cai). |
-| `joga: [frente, cima]` | Arremessa com essa velocidade (m/s). Ex.: `[4, 3]`. |
-| `senta: "id"` | Senta no assento (anda até ele se estiver longe). |
-| `levanta: true` | Levanta do assento ou do chão. |
-| `tomba: força` | Cai no chão. O sinal é o lado (1 cai para a direita). |
-| `empurrao: [x, y]` | Soma essa velocidade (m/s). No objeto, faz a caixa pular, a bola sair rolando. |
-| `gira: voltas/s` | Objeto: faz girar. |
-| `cara` | `sorriso`, `neutro`, `serio`, `susto`, `grito`, `dormindo`, `triste`, `risada`. |
-| `braco` | `solto`, `acena`, `aponta`, `bracos_cima`, `cintura`, `cruza`, `coca` (coça a cabeça). Ao segurar ou empurrar, os braços vão para a posição certa sozinhos. |
-| `olhar` | `frente`, `esq`, `dir`, `cima`, `baixo` ou o id de alguém ou de algo (os olhos acompanham). |
+| `anda: [x, z]` / `corre: [x, z]` | Vai até o ponto (`vel` troca a velocidade). Vira para onde anda. Não atravessa nada. |
+| `para: true` | Para. |
+| `vira` | Graus, `"camera"` ou o id de alguém ou de algo para encarar. |
+| `pula: altura` | Pula (m). |
+| `pega: "id"` | Pega o objeto (anda até ele se estiver longe; até 35 kg). |
+| `solta: true` / `joga: [frente, cima]` | Larga ou arremessa (m/s) para onde está virado. |
+| `tomba: true` / `levanta: true` | Cai deitado / levanta. |
+| `empurrao: [x, y, z]` | Objeto: soma essa velocidade (faz pular, rolar). |
+| `cara` | `neutro`, `canta`, `sorriso`, `risada`, `susto`, `grito`, `serio`, `triste`, `dormindo`. |
+| `braco` | `solto`, `acena`, `aponta`, `bracos_cima`, `cintura`, `cruza`, `coca`. |
 
-Quem fala mexe a boca sozinho: o último valor de `fala(...)` diz quem é (seção 4.4).
+Quem fala mexe a boca sozinho (o último valor de `fala(...)` é o id de quem fala).
 
-### 3.5 Como pensar a cena de lado
-
-- **Tudo está numa linha só.** Dois personagens não passam um pelo outro e ninguém atravessa a mesa. Monte a cena para ninguém precisar passar: quem entra vem pela ponta, móveis ficam nas pontas ou atrás (`fundo: true`).
-- **Deixe espaço.** Entre personagens parados, pelo menos 0,2 m. Objeto entregue cai na frente de quem segura: deixe 0,7 m livres.
-- **Calcule o voo.** Uma caixa com `empurrao: [vx, vy]` sobe `vy² / 19,6` metros e fica no ar `2 vy / 9,8` segundos. Para cair em cima da mesa (0,78 m), use `vy` de 4,5 ou mais.
-- **Confira sempre.** `node sons_da_fisica.mjs episodios/<ep>.json` roda a física e mostra os avisos (alguém preso empurrando, objeto pesado demais). Depois tire quadros dos momentos de ação (seção 9).
+**Pense no chão visto de cima.** Desenhe a planta antes: onde fica cada figurante, cada móvel e o caminho de quem anda. Deixe corredores livres. Um objeto jogado bate em quem estiver no caminho (é a física). Confira com `node sons_da_fisica.mjs episodios/<ep>.json` e com quadros.
 
 ## 4. O desenho
 
-### 4.1 Personagens (`VISUAIS` no `src/<Ep>.tsx`)
+### 4.1 Personagens (`VISUAIS`)
 
-`{ pele, cabelo, camisa, calca, sapato?, penteado?, manga?, bone?, oculos?, barba?, mochila?, saia?, gola?, estampa? }` (cores em `#rrggbb`).
+`{ pele, cabelo, camisa, calca, sapato?, penteado?, manga?, friso?, escudo?, bone?, oculos?, barba?, saia?, elmo?, lanca?, capa?, coroa? }`. `penteado`: `curto`, `longo`, `careca`, `topete`, `coque`, `cacheado`, `rabo`. `manga`: `curta` (padrão) ou `longa`. `friso` é a cor da gola e da barra da manga; `escudo`, o escudinho do peito. Uniforme de escola: `{ camisa: "#f5f5f2", calca: "#2c3552", manga: "curta", friso: "#2f5fb0", escudo: "#2f5fb0" }`. Guarda: `elmo`, `lanca` e `capa`. Rei: `coroa`, `barba`, `capa`.
 
-- `penteado`: `curto`, `longo`, `careca`, `topete`, `coque`, `cacheado`, `rabo`.
-- `manga`: `longa` (padrão) ou `curta` (braço com pele).
-- `bone`, `oculos`, `barba`, `mochila`, `saia`, `gola`, `estampa`: a cor de cada acessório.
-- `elmo` (capacete de cavaleiro, cobre o rosto), `coroa`, `lanca` (lança na mão) e `capa`: a cor de cada um. Um guarda: `{ camisa: "#a3abbd", calca: "#7d8597", elmo: "#c9ced8", lanca: "#7a5a2a", capa: "#9a2b25" }`.
-- O corpo gira sozinho: de lado quando anda, quase de frente quando está parado. Pisca, respira, balança os braços, amassa um pouco quando cai de um pulo.
+### 4.2 Ambiente, móveis e luz
 
-Use cores bem diferentes entre os personagens e contra o fundo. As folhas `out/fotos/` (seção 9) mostram todas as opções.
+- `Ambiente`: `{ largura, fundo, altura, parede, chao, padrao: "pedra" | "azulejo" | "madeira" | "liso", faixas?, teto? }`. Com ele dá para fazer castelo, corredor de escola, sala de aula, quarto, igreja, refeitório.
+- Desenhos (`desenho:`): `coluna`, `pedestal`, `estandarte`, `tocha`, `trono`, `porta`, `janela`, `mesa`, `cadeira`, `armario`, `caixa`, `cristal`, `bola`, `planta`, `quadro`.
+- `<Luz t={tr} x largura sombra />` no `frente` da cena: feixe de luz com poeira e a sombra diagonal.
+- Figurantes: `figurantes={{ visual: (i) => ..., cara: (i) => ..., braco: (i) => ..., olhaPara?: [x, z] }}`. `visualFigurante(i, uniforme)` sorteia pele e cabelo.
 
-### 4.2 Desenhos prontos (`src/cena/desenhos.tsx`)
+### 4.3 Câmera (`CAMERA: ChaveCam3[]`)
 
-Objetos: `caixa` (aceita `texto`), `presente`, `bola`, `livro`, `mala`, `fruta`.
-Casa: `mesa`, `cadeira`, `sofa`, `estante`, `balcao`, `geladeira`, `lixeira`, `vaso`, `porta`, `janela`, `quadro`, `tapete`, `luminaria`, `bloco`, `parede`.
-Castelo: `coluna`, `estandarte`, `tocha` (fogo que tremula), `pedestal`, `trono`, `cristal` (objeto que brilha).
-Rua e natureza: `poste`, `arvore`, `pinheiro`, `arbusto`, `pedra`, `cerca`, `carro`, `placa` (aceita `texto`), `casa`, `predio`, `loja` (aceita `texto`).
+`{ t, x, y, z, ax, ay, az, f, dur?, corte?, segue? }`: a câmera fica em (x, y, z) e olha para (ax, ay, az). `f` é a lente: 900 a 1000 mostra o salão; 1100 a 1300 é plano fechado. `corte: true` troca de plano na hora; sem ele, a câmera vai deslizando em `dur` segundos. `segue: "id"` faz a câmera olhar para alguém. Passe `foco={Math.hypot(cam.ax - cam.x, cam.az - cam.z)}` para desfocar o que está mais perto ou mais longe que o assunto. Regra de ouro: a câmera olha para o fundo do salão (z maior); quem fala deve estar virado para ela.
 
-### 4.3 Fundo (`src/cena/fundos.tsx`)
+### 4.4 Legenda, etiquetas e voto
 
-Passe as camadas no `fundo` do `<Palco>`, da mais longe para a mais perto:
-
-- Interior: `<Parede cam={cam} cor faixa? />` e `<Chao cam={cam} tipo="madeira" deParede />`.
-- Castelo: `<Salao cam={cam} />` (parede de pedra) e `<Chao cam={cam} tipo="pedra" deParede />`.
-- Multidão (`src/cena/multidao.tsx`): `<Multidao cam={cam} t={tr} de={-6} ate={7} p={0.5} passo={0.55} uniforme={{ camisa, calca, gola, estampa }} cara olha={x} braco canta />`. Fileiras atrás da ação, sem física. Use duas fileiras (`p` 0,5 e 0,66) com um `<rect>` claro e meio transparente depois de cada uma (névoa), para os personagens principais se destacarem.
-- Feixe de luz: `<Feixe t={tr} x={820} largura={380} />` no `frente` do `<Palco>` (vai por cima de tudo).
-- Exterior: `<Ceu cam periodo="dia|tarde|noite" t={tr} />`, `<Nuvens cam t={tr} />`, `<Montanhas cam />`, `<Colinas cam />`, `<Cidade cam noite? />`, `<ArvoresFundo cam />` e `<Chao cam tipo="grama|calcada|rua|areia|terra|piso" />`.
-
-As camadas de longe andam mais devagar que a ação quando a câmera se mexe (profundidade). Desenho novo: escreva uma função no arquivo do episódio que recebe `{ w, h }` em metros e desenha em centímetros com origem no meio da base e y para cima negativo, usando `Massa`, `Bolota` e `Forma` de `src/motor/argila.tsx` (dão o volume). Para usar como sólido, ponha no lugar com um `<g transform>` dentro do `fundo` ou peça um desenho novo no kit.
-
-### 4.4 Câmera, legenda, etiquetas e voto
-
-- **Câmera** (`CAMERA: ChaveCam[]`): `{ t, x?, y?, z?, dur?, segue?, corte? }`. `x` e `y` são o ponto do mundo no centro da tela, `z` é o zoom em pixels por metro (250 a 300 mostra dois ou três personagens; 330 a 400 é plano fechado). `dur` é o tempo da transição; `corte: true` troca sem transição; `segue: "id"` acompanha alguém. Impactos fortes tremem a câmera sozinhos.
-- **Falas**: `fala(início, fim, cor, "texto", "id de quem fala")`. Cores: `branco`, `azul`, `laranja`, `verde`, `rosa`, `lilas`, `amarelo`, `vermelho`, uma por personagem.
-- **Legenda**: `<Legenda falas={FALAS} T={T} />` (embaixo dos pés, no chão).
-- **Etiquetas**: `<Etiqueta texto="EP. 1" />` e `<EtiquetaDireita texto="📦 A CAIXA" />`.
-- **Voto**: `<Escolha q={Math.round(frame - S(VOTO))} dur={S(5)} a="ABRIR" b="DEVOLVER" sa="frase" sb="frase" ia="emoji" ib="emoji" />`. Emojis comuns (nada de 2020 em diante).
+`<Legenda3 falas={FALAS} T={T} />` (branca, maiúscula, contorno preto), `<Etiqueta texto="EP. 1" />`, `<EtiquetaDireita texto="..." />` e `<Escolha ... />` como no exemplo.
 
 ## 5. Regras de voz
 
@@ -375,7 +311,7 @@ Depois de mudar `slots`, `pausas` ou `saltos`, rode o `prep` de novo: os número
 ## 9. Passo a passo de um episódio novo
 
 1. **Dados**: `src/<ep>_dados.ts` (copie a estrutura de `src/cristal01_dados.ts`): `BASE`, `VOTO`, `PAUSAS`, `FALAS` e `CENA`, e no fim `export const TEMPO = criaTempo(FALAS, EXTRAS, BASE, PAUSAS);`.
-2. **Desenho**: `src/<Ep>.tsx` (copie a estrutura de `src/Cristal01.tsx`): `VISUAIS`, `CAMERA`, fundo, etiquetas, legenda e voto. Exporte o componente e `DUR_<EP> = TEMPO.quadros`.
+2. **Desenho**: `src/<Ep>.tsx` (copie a estrutura de `src/Cristal01.tsx`): `VISUAIS`, `Ambiente`, `CAMERA`, luz, etiquetas, legenda e voto. Exporte o componente e `DUR_<EP> = TEMPO.quadros`.
 3. **Registro**: `src/<ep>_vozes.ts` com `export const EXTRAS: number[] = [];` e duas linhas no `src/Root.tsx`.
 4. **Som**: `episodios/<ep>.json` (copie `episodios/cristal01.json`: `slots` iguais às falas, `base`, `cama.final` igual a `VOTO`) e a pasta `vozes/<ep>/`.
 5. **Conferir**: `npx tsc --noEmit`, `py ep_audio.py episodios/<ep>.json confere-tempos` e `node sons_da_fisica.mjs episodios/<ep>.json` (leia os avisos da física).
@@ -384,7 +320,7 @@ Depois de mudar `slots`, `pausas` ou `saltos`, rode o `prep` de novo: os número
 8. **Som**: `node sons_da_fisica.mjs episodios/<ep>.json`, depois `som`, `mix` e `confere`.
 9. **Render**: `npx remotion render src/index.ts <Id> out/<ep>_video.mp4 --concurrency=2` e `py ep_audio.py episodios/<ep>.json final`.
 
-As folhas de fotos (personagens, expressões, roupas e cenários) saem com `npx remotion still src/index.ts folha-personagens out/fotos/folha-personagens.png` (troque o nome: `folha-expressoes`, `folha-poses`, `folha-casa`, `folha-rua`, `folha-natureza`).
+As folhas de fotos saem com `npx remotion still src/index.ts folha-personagens out/fotos/folha-personagens.png` (troque o nome: `folha-expressoes`, `folha-poses`, `folha-ambientes`).
 
 ## 10. Cuidados com o computador
 

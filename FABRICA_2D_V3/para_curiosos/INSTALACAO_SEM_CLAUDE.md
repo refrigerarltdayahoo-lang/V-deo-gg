@@ -8,10 +8,9 @@ A Fábrica 2D v3 é um projeto em Remotion para produzir episódios animados ver
 
 | Pasta ou arquivo | O que é |
 |---|---|
-| `src/motor/` | O motor: física (`fisica.ts`), tempo, câmera, personagem com cara de 3D e o palco que desenha tudo. |
-| `src/cena/` | Os desenhos prontos (móveis, objetos, rua, natureza) e os fundos (céu, parede, chão, cidade). |
+| `src/motor3/` | O motor: física vista de cima (`fisica3.ts`), tempo, câmera em perspectiva, personagens e móveis (`boneco.tsx`), ambientes, luz e legenda (`cena3d.tsx`). |
 | `src/cristal01_dados.ts` e `src/Cristal01.tsx` | O exemplo O Cristal: os dados (falas, física, ações) e o desenho. |
-| `src/Catalogo.tsx` | As folhas de fotos (personagens, expressões, poses, casa, rua, natureza). |
+| `src/Catalogo.tsx` | As folhas de fotos (personagens, expressões, poses, ambientes). |
 | `episodios/` | A configuração de áudio do exemplo (`cristal01.json`) e a lista de falas para as vozes (`cristal01_falas.json`). |
 | `vozes/` | As receitas de voz (`receitas.json`) e a pasta das vozes do exemplo. |
 | `ep_audio.py`, `gerar_vozes.py`, `sons_da_fisica.mjs` | Som e mixagem, vozes pelo ElevenLabs e sons da física (batidas, quiques, quedas, passos). |
@@ -169,7 +168,7 @@ No Mac, troque `py` por `python3`.
 npx remotion still src/index.ts Cristal01 out/quadro.png --frame=420
 ```
 
-O número do quadro é o segundo vezes 30. As folhas de fotos saem do mesmo jeito: `npx remotion still src/index.ts folha-personagens out/fotos/folha-personagens.png` (e `folha-expressoes`, `folha-poses`, `folha-casa`, `folha-rua`, `folha-natureza`).
+O número do quadro é o segundo vezes 30. As folhas de fotos saem do mesmo jeito: `npx remotion still src/index.ts folha-personagens out/fotos/folha-personagens.png` (e `folha-expressoes`, `folha-poses`, `folha-ambientes`).
 
 ### Pré-visualizar no navegador
 

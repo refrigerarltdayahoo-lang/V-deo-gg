@@ -1,48 +1,48 @@
 import React from "react";
 import { AbsoluteFill, useCurrentFrame } from "remotion";
-import { CENA, FALAS, TEMPO, VOTO } from "./cristal01_dados";
-import { Chao, Feixe, Salao } from "./cena/fundos";
-import { Multidao } from "./cena/multidao";
+import { CENA, FALAS, TEMPO, TURMA, VOTO } from "./cristal01_dados";
 import { Escolha } from "./Escolha";
-import { Etiqueta, EtiquetaDireita, Legenda } from "./Legenda";
-import { cameraEm, ChaveCam } from "./motor/camera";
-import { simulacao } from "./motor/fisica";
-import { Palco } from "./motor/Palco";
-import { Visual } from "./motor/Personagem";
-import { FPS } from "./motor/tempo";
+import { Etiqueta, EtiquetaDireita } from "./Legenda";
+import { Visual3 } from "./motor3/boneco";
+import { Ambiente, cameraEm3, Cena3D, ChaveCam3, Legenda3, Luz, visualFigurante } from "./motor3/cena3d";
+import { simulacao3 } from "./motor3/fisica3";
+import { FPS } from "./motor3/tempo";
 
 // Exemplo da Fabrica 2D v3: "O Cristal". Desenho do episodio (os dados estao em cristal01_dados.ts).
 export const DUR_CRISTAL01 = TEMPO.quadros;
 const S = (s: number) => Math.round(s * FPS);
 
-const ESCOLA: Partial<Visual> = { camisa: "#f4f4f2", calca: "#2d3550", manga: "curta", gola: "#2f5fb0", estampa: "#2f5fb0" };
-const VISUAIS: Record<string, Visual> = {
-  marta: { pele: "#a86c46", cabelo: "#2a1a14", camisa: "#8f6bd1", calca: "#3d3560", penteado: "coque", oculos: "#3a2a5a" },
-  teo: { pele: "#e8b993", cabelo: "#e2c06a", penteado: "topete", bone: "#d9433a", ...ESCOLA } as Visual,
-  guarda: { pele: "#c9ced8", cabelo: "#c9ced8", camisa: "#a3abbd", calca: "#7d8597", sapato: "#5d6475", elmo: "#c9ced8", lanca: "#7a5a2a", capa: "#9a2b25" },
+const ESCOLA: Partial<Visual3> = { camisa: "#f5f5f2", calca: "#2c3552", manga: "curta", friso: "#2f5fb0", escudo: "#2f5fb0" };
+const GUARDA: Visual3 = { pele: "#c9ced8", cabelo: "#c9ced8", camisa: "#a3abbd", calca: "#7d8597", sapato: "#5d6475", manga: "longa", elmo: "#c9ced8", lanca: "#7a5a2a", capa: "#9a2b25" };
+const VISUAIS: Record<string, Visual3> = {
+  marta: { pele: "#8a5636", cabelo: "#2a1a14", camisa: "#26304f", calca: "#2f4a8f", penteado: "longo", manga: "longa" },
+  teo: { pele: "#f0c08e", cabelo: "#e9c46a", penteado: "curto", bone: "#d9433a", ...ESCOLA } as Visual3,
+  guarda: GUARDA,
 };
+const SALAO: Ambiente = { largura: 9, fundo: 14, altura: 5.5, parede: "#dcc69a", chao: "#cbb48a", padrao: "pedra", faixas: "#f0c43a" };
 
-const CAMERA: ChaveCam[] = [
-  { t: 0, x: 0.1, y: 1.3, z: 320 },
-  { t: 3.2, x: 0.9, z: 380, dur: 1.5 },
-  { t: 6.0, x: 1.3, z: 300, dur: 0.4 },
-  { t: 10.4, x: 3.0, y: 1.45, z: 420, dur: 0.6 },
-  { t: 11.6, x: 1.0, y: 1.3, z: 300, dur: 0.8 },
-  { t: 15.0, x: 3.1, y: 1.5, z: 420, dur: 0.5 },
-  { t: 17.3, x: -0.4, y: 1.3, z: 320, dur: 0.6 },
-  { t: 19.1, x: 0.4, z: 420, dur: 0.4 },
+const CAMERA: ChaveCam3[] = [
+  { t: 0, x: 0, y: 1.7, z: -3.2, ax: 0, ay: 1.3, az: 6, f: 950 },
+  { t: 3.0, x: 0.3, y: 1.5, z: 1.3, ax: 0.8, ay: 1.1, az: 6.2, f: 1000, dur: 1.6 },
+  { t: 6.0, x: -1.0, y: 1.6, z: 4.4, ax: -1.6, ay: 1.5, az: 8.3, f: 1150, corte: true },
+  { t: 6.7, x: 0.6, y: 1.9, z: -1.6, ax: 2.0, ay: 0.8, az: 7.0, f: 950, corte: true },
+  { t: 10.4, x: 2.4, y: 1.7, z: 7.2, ax: 2.7, ay: 1.6, az: 10.6, f: 1250, corte: true },
+  { t: 11.6, x: -0.2, y: 1.7, z: 1.4, ax: -0.4, ay: 1.3, az: 6.8, f: 1000, corte: true },
+  { t: 15.0, x: 2.6, y: 1.6, z: 3.6, ax: 3.9, ay: 1.5, az: 7.3, f: 1150, corte: true },
+  { t: 17.3, x: -1.0, y: 1.6, z: 4.6, ax: -1.6, ay: 1.5, az: 8.3, f: 1100, corte: true },
+  { t: 19.1, x: 0.6, y: 1.25, z: 3.4, ax: 0.7, ay: 1.05, az: 6.0, f: 1200, corte: true },
 ];
 
 export const Cristal01: React.FC = () => {
   const frame = useCurrentFrame();
   const tr = frame / FPS;
   const T = TEMPO.roteiro(tr);
-  const sim = simulacao(CENA, TEMPO);
-  const cam = cameraEm(CAMERA, T, sim, frame, tr);
+  const sim = simulacao3(CENA, TEMPO);
+  const cam = cameraEm3(CAMERA, T, sim, frame, tr);
   const reacao = T >= 11.4;
   return (
-    <AbsoluteFill style={{ backgroundColor: "#2a2340" }}>
-      <Palco
+    <AbsoluteFill style={{ backgroundColor: "#1b1640" }}>
+      <Cena3D
         sim={sim}
         frame={frame}
         tr={tr}
@@ -50,21 +50,20 @@ export const Cristal01: React.FC = () => {
         cam={cam}
         visuais={VISUAIS}
         falas={FALAS}
-        fundo={
-          <g>
-            <Salao cam={cam} />
-            <Chao cam={cam} tipo="pedra" deParede />
-            <Multidao cam={cam} t={tr} de={-6} ate={7} p={0.62} passo={0.7} uniforme={ESCOLA} semente="a" cara={reacao ? "susto" : "neutro"} olha={reacao ? 3.6 : 1.4} canta={T < 3} />
-            <rect x={0} y={0} width={1080} height={1920} fill="#e9dcc0" opacity={0.22} />
-            <Multidao cam={cam} t={tr} de={-5.5} ate={6.5} p={0.8} passo={1.05} uniforme={ESCOLA} semente="b" cara={reacao ? "grito" : "sorriso"} olha={reacao ? 3.6 : 1.4} braco={T >= 17.4 ? "aponta" : "solto"} />
-          </g>
-        }
-        frente={<Feixe t={tr} x={820} largura={380} />}
+        ambiente={SALAO}
+        foco={Math.hypot(cam.ax - cam.x, cam.az - cam.z)}
+        figurantes={{
+          visual: (i) => (i < TURMA.length ? visualFigurante(i, ESCOLA) : GUARDA),
+          cara: (i) => (i >= TURMA.length ? "neutro" : reacao ? (i % 2 ? "grito" : "susto") : T < 2.6 ? "canta" : "neutro"),
+          braco: (i) => (i < TURMA.length && T >= 17.4 && i % 3 === 0 ? "aponta" : "solto"),
+          olhaPara: reacao ? [2.7, 10.6] : undefined,
+        }}
+        frente={<Luz t={tr} x={640} largura={480} />}
       />
-      <AbsoluteFill style={{ background: "radial-gradient(ellipse 85% 70% at 50% 45%, rgba(0,0,0,0) 50%, rgba(20,14,40,0.55) 100%)" }} />
+      <AbsoluteFill style={{ background: "radial-gradient(ellipse 80% 65% at 50% 45%, rgba(0,0,0,0) 55%, rgba(16,10,40,0.6) 100%)" }} />
       <Etiqueta texto="EP. 1" cor="#2f5fb0" />
       <EtiquetaDireita texto="💎 O CRISTAL" cor="#7a2a3a" />
-      <Legenda falas={FALAS} T={T} />
+      <Legenda3 falas={FALAS} T={T} />
       <Escolha q={Math.round(frame - S(VOTO))} dur={S(5)} a="CORRER" b="ASSUMIR" sa="sair do castelo agora" sb="contar a verdade pro guarda" ia="🏃" ib="🙋" />
     </AbsoluteFill>
   );

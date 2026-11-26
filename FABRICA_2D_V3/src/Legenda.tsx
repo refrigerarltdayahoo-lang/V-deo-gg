@@ -1,6 +1,6 @@
 import React from "react";
 import { fontFamily } from "./fontes";
-import { FalaRoteiro, falaEm } from "./motor/tempo";
+import { FalaRoteiro, falaEm } from "./motor3/tempo";
 
 // Legenda grande, com contorno, uma cor por personagem. A palavra entra com um pulinho.
 export const CORES: Record<string, string> = {
