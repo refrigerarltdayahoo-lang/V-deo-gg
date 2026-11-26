@@ -20,7 +20,7 @@ export const FALAS: FalaRoteiro[] = [
 ];
 
 // Salao do castelo: x de -4,5 a 4,5, z de 0 (perto da camera) a 14 (parede do fundo).
-export const TURMA: [number, number][] = [[-2.6, 5.2], [-1.9, 5.6], [1.9, 5.4], [2.7, 5.0], [-2.9, 7.6], [-2.6, 9.2], [-0.6, 7.2], [1.4, 9.4], [-0.4, 8.9], [0.6, 9.6], [-0.2, 10.4], [-3.0, 9.6]];
+export const TURMA: [number, number][] = [[-1.15, 2.5], [1.25, 2.7], [-2.1, 3.5], [2.15, 3.8], [-0.85, 4.3], [-2.6, 5.2], [-1.9, 5.6], [1.9, 5.4], [2.7, 5.0], [-2.9, 7.6], [-2.6, 9.2], [-0.6, 7.2], [1.4, 9.4], [-0.4, 8.9], [0.6, 9.6], [-0.2, 10.4], [-3.0, 9.6]];
 export const GUARDAS: [number, number][] = [[-3.4, 12.2], [-2.4, 12.4], [2.4, 12.4], [3.4, 12.2]];
 
 export const CENA: Cena3 = {
@@ -46,7 +46,8 @@ export const CENA: Cena3 = {
   figurantes: [...TURMA.map(([x, z], i) => ({ x, z, escala: 0.8 + ((i * 37) % 10) / 60, semente: i })), ...GUARDAS.map(([x, z]) => ({ x, z }))],
   acoes: [
     { t: 0, quem: "marta", braco: "aponta", vira: "cristal" },
-    { t: 0, quem: "teo", vira: "cristal" },
+    { t: 0, quem: "teo", vira: "camera", cara: "canta" },
+    { t: 1.6, quem: "teo", vira: "cristal", cara: "neutro" },
     { t: 2.6, quem: "marta", braco: "solto", vira: "camera" },
     { t: 2.0, quem: "teo", anda: [0.7, 5.85] },
     { t: 3.4, quem: "teo", cara: "sorriso" },

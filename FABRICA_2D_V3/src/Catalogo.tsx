@@ -1,8 +1,8 @@
 import React from "react";
 import { AbsoluteFill } from "remotion";
 import { fontFamily } from "./fontes";
-import { Boneco, DESENHOS3, Visual3 } from "./motor3/boneco";
-import { Ambiente, Cam3, Cena3D, Luz, visualFigurante } from "./motor3/cena3d";
+import { Boneco, DefsV3, DESENHOS3, Visual3 } from "./motor3/boneco";
+import { Ambiente, Cam3, Cena3D, Luz, SombraDiagonal, visualFigurante } from "./motor3/cena3d";
 import { Braco, Cena3, EstAtor3, Expr, simula3 } from "./motor3/fisica3";
 import { criaTempo } from "./motor3/tempo";
 
@@ -44,6 +44,7 @@ export const FolhaPersonagens: React.FC = () => (
   <Fundo>
     <Titulo t="Personagens" s="Fábrica 2D v3 · desenho animado 3D" />
     <svg width={1080} height={1920} style={{ position: "absolute", inset: 0 }}>
+      <DefsV3 />
       {ELENCO3.map((p, i) => {
         const g = pos(i, 3, 190, 350, 860, 760);
         return <Pe key={i} x={g.x} y={g.y} s={2.45}><Boneco v={p.v} e={E({ cara: i === 4 ? "neutro" : "canta" })} rel={i % 2 ? -12 : 12} t={0.3 + i} semente={i / 7} /></Pe>;
@@ -61,6 +62,7 @@ export const FolhaExpressoes: React.FC = () => (
   <Fundo>
     <Titulo t="Expressões" s='cara: "..." em qualquer ação' />
     <svg width={1080} height={1920} style={{ position: "absolute", inset: 0 }}>
+      <DefsV3 />
       {CARAS.map((c, i) => {
         const g = pos(i, 3, 190, 350, 740, 540);
         return <Pe key={i} x={g.x} y={g.y} s={1.95}><Boneco v={ELENCO3[1].v} e={E({ cara: c })} rel={0} t={0.4} semente={0.5} /></Pe>;
@@ -82,6 +84,7 @@ export const FolhaPoses: React.FC = () => (
   <Fundo>
     <Titulo t="Poses" s="braco, vira, anda, tomba" />
     <svg width={1080} height={1920} style={{ position: "absolute", inset: 0 }}>
+      <DefsV3 />
       {POSES.map(([, e, rel], i) => {
         const g = pos(i, 3, 190, 350, 760, 540);
         return <Pe key={i} x={g.x} y={g.y} s={1.9}><Boneco v={ELENCO3[0].v} e={E(e)} rel={rel} t={0.6} semente={0.2} /></Pe>;
@@ -121,7 +124,7 @@ export const FolhaAmbientes: React.FC = () => (
       return (
         <div key={i} style={{ position: "absolute", left: 40, top: 270 + i * 545, width: 1000, height: 510, borderRadius: 36, overflow: "hidden", boxShadow: "0 18px 40px rgba(20,10,40,.35)" }}>
           <div style={{ position: "absolute", left: -40, top: -650, width: 1080, height: 1920 }}>
-            <Cena3D sim={sim} frame={0} tr={0} T={0} cam={m.cam} visuais={{}} ambiente={m.a} figurantes={{ visual: (k) => visualFigurante(m.cena.figurantes![k].semente ?? k, ESCOLA), cara: () => "neutro" }} foco={6} frente={i === 0 ? <Luz t={0} /> : null} />
+            <Cena3D sim={sim} frame={0} tr={0} T={0} cam={m.cam} visuais={{}} ambiente={m.a} figurantes={{ visual: (k) => visualFigurante(m.cena.figurantes![k].semente ?? k, ESCOLA), cara: () => "neutro" }} foco={6} atras={i === 0 ? <SombraDiagonal /> : null} frente={i === 0 ? <Luz t={0} /> : null} />
           </div>
           <div style={{ position: "absolute", left: 26, top: 20, fontFamily, fontWeight: 800, fontSize: 40, color: "#fff", background: "rgba(28,23,38,.55)", padding: "4px 20px 8px", borderRadius: 22 }}>{m.nome}</div>
         </div>

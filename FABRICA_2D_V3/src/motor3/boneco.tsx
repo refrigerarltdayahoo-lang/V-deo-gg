@@ -16,22 +16,43 @@ export const tom = (cor: string, k: number) => {
   return "#" + [f(r), f(g), f(b)].map((v) => v.toString(16).padStart(2, "0")).join("");
 };
 
-// Peca com sombra chapada e contorno.
-export const Peca: React.FC<{ x: number; y: number; w: number; h: number; r?: number; cor: string; sombra?: number; linha?: number }> = ({ x, y, w, h, r = 6, cor, sombra = 0.34, linha = 2.2 }) => {
-  const rr = Math.max(0, Math.min(r, w / 2, h / 2));
-  const x0 = x + w * (1 - sombra);
-  const xr = x + w;
-  const d = `M${x0} ${y} H${Math.max(x0, xr - rr)} Q${xr} ${y} ${xr} ${y + rr} V${y + h - rr} Q${xr} ${y + h} ${Math.max(x0, xr - rr)} ${y + h} H${x0} Z`;
+// Gradientes de luz suave (inclua <DefsV3 /> uma vez em cada desenho).
+export const DefsV3: React.FC = () => (
+  <defs>
+    <linearGradient id="v3-lado" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stopColor="#fff3d6" stopOpacity={0.2} />
+      <stop offset="0.45" stopColor="#ffffff" stopOpacity={0} />
+      <stop offset="1" stopColor="#1a1640" stopOpacity={0.3} />
+    </linearGradient>
+    <linearGradient id="v3-alto" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stopColor="#ffffff" stopOpacity={0.14} />
+      <stop offset="0.5" stopColor="#ffffff" stopOpacity={0} />
+      <stop offset="1" stopColor="#1a1640" stopOpacity={0.16} />
+    </linearGradient>
+    <filter id="v3-blur4" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation={4} /></filter>
+    <filter id="v3-blur12" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation={12} /></filter>
+  </defs>
+);
+
+// Peca com luz suave (claro na esquerda, escuro na direita) e contorno fino.
+export const Peca: React.FC<{ x: number; y: number; w: number; h: number; r?: number; cor: string; sombra?: number; linha?: number }> = ({ x, y, w, h, r = 6, cor, linha = 1.3 }) => {
+  const p = { x, y, width: Math.max(0.1, w), height: Math.max(0.1, h), rx: Math.max(0, Math.min(r, w / 2, h / 2)) };
   return (
     <g>
-      <rect x={x} y={y} width={Math.max(0.1, w)} height={Math.max(0.1, h)} rx={rr} fill={cor} />
-      {sombra > 0 ? <path d={d} fill={tom(cor, -0.22)} /> : null}
-      <rect x={x + w * 0.12} y={y + 1.5} width={w * 0.38} height={Math.min(5, h * 0.12)} rx={2} fill="#ffffff" opacity={0.22} />
-      {linha > 0 ? <rect x={x} y={y} width={Math.max(0.1, w)} height={Math.max(0.1, h)} rx={rr} fill="none" stroke={CONTORNO} strokeWidth={linha} /> : null}
+      <rect {...p} fill={cor} />
+      <rect {...p} fill="url(#v3-lado)" />
+      <rect {...p} fill="url(#v3-alto)" />
+      {linha > 0 ? <rect {...p} fill="none" stroke={CONTORNO} strokeOpacity={0.55} strokeWidth={linha} /> : null}
     </g>
   );
 };
-export const Caminho: React.FC<{ d: string; cor: string; linha?: number }> = ({ d, cor, linha = 2.2 }) => <path d={d} fill={cor} stroke={CONTORNO} strokeWidth={linha} strokeLinejoin="round" />;
+export const Caminho: React.FC<{ d: string; cor: string; linha?: number }> = ({ d, cor, linha = 1.3 }) => (
+  <g>
+    <path d={d} fill={cor} />
+    <path d={d} fill="url(#v3-lado)" />
+    <path d={d} fill="none" stroke={CONTORNO} strokeOpacity={0.55} strokeWidth={linha} strokeLinejoin="round" />
+  </g>
+);
 
 export type Visual3 = {
   pele: string;
@@ -81,29 +102,29 @@ export const Boneco: React.FC<{ v: Visual3; e: EstAtor3; rel: number; t: number;
   const bob = -Math.abs(Math.cos(e.passo)) * 3 * Math.min(1, amp);
   const sapato = v.sapato ?? "#f2f0ea";
   const curto = (v.manga ?? "curta") === "curta";
-  const larg = 52 * (0.72 + 0.28 * cf);
+  const larg = 60 * (0.72 + 0.28 * cf);
   // pernas: de frente o passo aparece como pe subindo; de lado, como passada
   const pernas = [-1, 1].map((s) => {
     const fase = s === -1 ? sw : -sw;
     const lev = Math.max(0, s === -1 ? Math.cos(e.passo) : -Math.cos(e.passo)) * 9 * Math.min(1, amp) + (noAr ? 12 : 0);
-    const xq = s * 9 * cf;
+    const xq = s * 11 * cf;
     const xp = xq + fase * 13 * amp * Math.abs(g);
     const yp = -5 - lev;
-    const ang = (Math.atan2(xp - xq, yp + 90) * 180) / Math.PI;
-    const comp = Math.hypot(xp - xq, yp + 90);
+    const ang = (Math.atan2(xp - xq, yp + 84) * 180) / Math.PI;
+    const comp = Math.hypot(xp - xq, yp + 84);
     return (
       <g key={s}>
-        <g transform={`translate(${xq} -90) rotate(${-ang})`}>
-          <Peca x={-7.5} y={-3} w={15} h={comp + 3} r={5} cor={v.calca} />
+        <g transform={`translate(${xq} -84) rotate(${-ang})`}>
+          <Peca x={-9} y={-3} w={18} h={comp + 3} r={4} cor={v.calca} />
         </g>
-        <Peca x={xp - 10 + g * 5} y={yp - 4} w={20} h={8} r={4} cor={sapato} sombra={0.25} />
+        <Peca x={xp - 11 + g * 5} y={yp - 5} w={22} h={8} r={4} cor={sapato} />
       </g>
     );
   });
   const bracos = [-1, 1].map((s) => {
     const prof = costas ? s * Math.sin(r) : -s * Math.sin(r);
     const perto = Math.abs(g) < 0.15 ? s === 1 : prof > 0;
-    const xo = s * (larg / 2 + 1) * (0.55 + 0.45 * cf);
+    const xo = s * (larg / 2 + 3) * (0.55 + 0.45 * cf);
     let a = pose(e.braco, s, perto, t);
     if (e.bracoK < 1) a = mix(pose(e.bracoAntes, s, perto, t), a, e.bracoK);
     if (e.braco === "solto") a = { a1: a.a1 + (s === -1 ? -sw : sw) * 16 * Math.min(1, amp) * Math.abs(g) + (noAr ? s * 25 : 0), a2: a.a2 };
@@ -112,16 +133,16 @@ export const Boneco: React.FC<{ v: Visual3; e: EstAtor3; rel: number; t: number;
     return {
       prof,
       el: (
-        <g key={s} transform={`translate(${xo} -134) rotate(${-a.a1})`}>
-          <Peca x={-5.5} y={-4} w={11} h={46} r={5} cor={corBraco} />
+        <g key={s} transform={`translate(${xo} -132) rotate(${-a.a1})`}>
+          <Peca x={-5} y={-4} w={10} h={46} r={5} cor={corBraco} />
           <g transform={`translate(0 40) rotate(${-a.a2})`}>
             <Peca x={-5} y={-4} w={10} h={38} r={5} cor={corBraco} />
-            <Peca x={-6.5} y={30} w={13} h={13} r={6} cor={v.pele} sombra={0.25} />
+            <Peca x={-6} y={30} w={12} h={13} r={6} cor={v.pele} />
           </g>
           {curto ? (
             <g>
-              <Peca x={-9.5} y={-8} w={19} h={22} r={7} cor={v.camisa} />
-              {v.friso ? <rect x={-9.5} y={11} width={19} height={3.5} rx={1.5} fill={v.friso} stroke={CONTORNO} strokeWidth={1} /> : null}
+              <Caminho d="M-9 -9 H9 L13 13 H-13 Z" cor={v.camisa} />
+              {v.friso ? <path d="M-13 13 H13 L12.4 10 H-12.4 Z" fill={v.friso} /> : null}
             </g>
           ) : null}
         </g>
@@ -133,10 +154,10 @@ export const Boneco: React.FC<{ v: Visual3; e: EstAtor3; rel: number; t: number;
     <g>
       {v.capa ? <Peca x={-30 - g * 14} y={-140} w={60} h={112} r={6} cor={v.capa} /> : null}
       {v.saia ? <Caminho d={`M${-larg / 2 + 2} -92 L${larg / 2 - 2} -92 L${larg / 2 + 8} -55 Q0 -50 ${-larg / 2 - 8} -55 Z`} cor={v.saia} /> : null}
-      <Peca x={-larg / 2} y={-141} w={larg} h={54} r={12} cor={v.camisa} />
-      {!costas && v.friso ? <path d={`M${fx - 10 * cf} -141 q${10 * cf} 10 ${20 * cf} 0`} fill="none" stroke={v.friso} strokeWidth={3.5} /> : null}
+      <Peca x={-larg / 2} y={-142} w={larg} h={60} r={9} cor={v.camisa} />
+      {!costas && v.friso ? <path d={`M${fx - 12 * cf} -142 q${12 * cf} 9 ${24 * cf} 0`} fill="none" stroke={v.friso} strokeWidth={3} /> : null}
       {!costas && v.escudo && Math.cos(r + 0.5) > 0.2 ? (
-        <g transform={`translate(${fx + 12 * cf} -124) scale(${0.45 + 0.55 * cf} 1)`}>
+        <g transform={`translate(${fx + 15 * cf} -122) scale(${0.45 + 0.55 * cf} 1)`}>
           <path d="M-5 -5 h10 v6 q0 5 -5 7 q-5 -2 -5 -7 Z" fill={v.escudo} stroke={CONTORNO} strokeWidth={1.2} />
           <rect x={-2} y={-2} width={4} height={4} fill="#f6d34a" />
         </g>
@@ -170,8 +191,7 @@ export const Boneco: React.FC<{ v: Visual3; e: EstAtor3; rel: number; t: number;
       <g transform={`translate(0 ${bob - (noAr ? 4 : 0)})`}>
         {costas ? frente : atras}
         {tronco}
-        <rect x={-7} y={-150} width={14} height={12} fill={tom(v.pele, -0.2)} />
-        {costas ? atras : frente}
+                {costas ? atras : frente}
         {cab}
         {lanca}
       </g>
@@ -180,7 +200,7 @@ export const Boneco: React.FC<{ v: Visual3; e: EstAtor3; rel: number; t: number;
 };
 
 const Cabeca: React.FC<{ v: Visual3; g: number; cf: number; costas: boolean; cara: Expr; boca: number; t: number; semente: number; olhar: string }> = ({ v, g, cf, costas, cara, boca, t, semente }) => {
-  const hw = 29 * (0.86 + 0.14 * cf);
+  const hw = 32 * (0.86 + 0.14 * cf);
   const fx = g * 14;
   const p = v.penteado ?? "curto";
   if (v.elmo) {
@@ -195,7 +215,7 @@ const Cabeca: React.FC<{ v: Visual3; g: number; cf: number; costas: boolean; car
   }
   const cabelo = v.cabelo;
   const atras =
-    p === "longo" ? <Peca x={-hw - 5} y={-24} w={2 * hw + 10} h={60} r={14} cor={tom(cabelo, -0.1)} /> :
+    p === "longo" ? <Peca x={-hw - 6} y={-38} w={2 * hw + 12} h={84} r={24} cor={tom(cabelo, -0.08)} /> :
     p === "rabo" ? <Peca x={-g * 30 - 7} y={-14} w={14} h={42} r={7} cor={tom(cabelo, -0.08)} /> : null;
   const capuz = v.bone ? (
     <g>
@@ -203,23 +223,23 @@ const Cabeca: React.FC<{ v: Visual3; g: number; cf: number; costas: boolean; car
       {!costas ? <Caminho d={`M${fx - 22 * cf} -14 Q${fx} -20 ${fx + 22 * cf + g * 18} -13 L${fx + 20 * cf + g * 16} -8 Q${fx} -13 ${fx - 22 * cf} -9 Z`} cor={tom(v.bone, -0.12)} linha={1.6} /> : null}
     </g>
   ) : p === "careca" ? null : costas ? (
-    <Peca x={-hw - 2} y={-33} w={2 * hw + 4} h={p === "longo" ? 68 : 46} r={18} cor={cabelo} />
+    <Peca x={-hw - 3} y={-38} w={2 * hw + 6} h={p === "longo" ? 84 : 54} r={24} cor={cabelo} />
   ) : (
     <g>
-      <Caminho d={`M${-hw - 2} -4 C${-hw - 4} -46 ${hw + 4} -46 ${hw + 2} -4 Q${hw * 0.2 + fx} -26 ${-hw - 2} -4 Z`} cor={cabelo} />
+      <Caminho d={`M${-hw - 3} 0 C${-hw - 4} -50 ${hw + 4} -50 ${hw + 3} 0 L${hw + 1} -10 Q${fx + hw * 0.4} -22 ${fx} -22 Q${fx - hw * 0.4} -22 ${-hw - 1} -10 Z`} cor={cabelo} />
       {p === "topete" ? <Caminho d={`M${fx - 12} -30 q14 -18 26 -4 q-12 -2 -26 4 Z`} cor={cabelo} linha={1.8} /> : null}
       {p === "coque" ? <Peca x={-g * 12 - 10} y={-48} w={20} h={18} r={9} cor={cabelo} /> : null}
       {p === "cacheado" ? <Peca x={-hw - 7} y={-40} w={2 * hw + 14} h={26} r={13} cor={cabelo} /> : null}
       {p === "longo" ? <>
-        <Peca x={-hw - 4} y={-12} w={10} h={50} r={4} cor={cabelo} sombra={0.2} />
-        <Peca x={hw - 6} y={-12} w={10} h={50} r={4} cor={cabelo} sombra={0.5} />
+        <Peca x={-hw - 6} y={-14} w={13} h={58} r={5} cor={cabelo} />
+        <Peca x={hw - 7} y={-14} w={13} h={58} r={5} cor={cabelo} />
       </> : null}
     </g>
   );
   return (
     <g transform="translate(0 -165)">
       {atras}
-      <Peca x={-hw} y={-30} w={2 * hw} h={60} r={22} cor={v.pele} />
+      <Peca x={-hw} y={-34} w={2 * hw} h={66} r={24} cor={v.pele} />
       {v.barba && !costas ? <Caminho d={`M${fx - hw * 0.85 * cf} 4 Q${fx - hw * 0.8 * cf} 30 ${fx} 30 Q${fx + hw * 0.8 * cf} 30 ${fx + hw * 0.85 * cf} 4 Q${fx} 16 ${fx - hw * 0.85 * cf} 4 Z`} cor={v.barba} linha={1.6} /> : null}
       {capuz}
       {!costas ? <Rosto cara={cara} fx={fx} cf={cf} boca={boca} t={t} semente={semente} /> : null}
@@ -239,13 +259,13 @@ const Rosto: React.FC<{ cara: Expr; fx: number; cf: number; boca: number; t: num
   const olhoFechado = cara === "dormindo" || cara === "risada" || pisca;
   const grande = cara === "susto" || cara === "grito";
   const olhos = [-1, 1].map((s) => (
-    <g key={s} transform={`translate(${fx + s * 10.5 * cf} -2)`}>
+    <g key={s} transform={`translate(${fx + s * 8.6 * cf} -4)`}>
       {olhoFechado ? (
         <path d={cara === "risada" ? "M-5 2 Q0 -5 5 2" : "M-5 0 Q0 4 5 0"} fill="none" stroke={CONTORNO} strokeWidth={2.4} />
       ) : (
         <g>
-          <ellipse rx={(grande ? 7 : 6) * (0.6 + 0.4 * cf)} ry={grande ? 8.4 : 7.4} fill="#ffffff" stroke={CONTORNO} strokeWidth={1.4} />
-          <circle cx={(fx / 14) * 1.5} cy={0.5} r={grande ? 2.5 : 3.2} fill={CONTORNO} />
+          <ellipse rx={(grande ? 6.4 : 5.6) * (0.6 + 0.4 * cf)} ry={grande ? 6.6 : 5.8} fill="#ffffff" />
+          <circle cx={(fx / 14) * 1.2} cy={0.4} r={grande ? 2.1 : 2.5} fill="#141018" />
         </g>
       )}
       {cara === "serio" ? <path d={`M${-6 * s} -11 L${6 * s} -7`} stroke={CONTORNO} strokeWidth={2.6} /> : null}
@@ -267,11 +287,11 @@ const Rosto: React.FC<{ cara: Expr; fx: number; cf: number; boca: number; t: num
   else if (cara === "risada") b = <path d="M-8 -2 Q0 11 8 -2 Z" fill="#4a1824" stroke={CONTORNO} strokeWidth={1.6} />;
   else if (cara === "serio" || cara === "triste") b = <path d="M-5 2 Q0 -2 5 2" fill="none" stroke={CONTORNO} strokeWidth={2.2} />;
   else if (cara === "dormindo") b = <ellipse rx={2.4} ry={3} fill="#4a1824" />;
-  else b = <path d="M-4 0 Q0 2.5 4 0" fill="none" stroke={CONTORNO} strokeWidth={2.2} />;
+  else b = <g><ellipse rx={4.2} ry={5.6} fill="#4a1824" /><ellipse cy={2.6} rx={2.8} ry={1.8} fill="#e46f84" /></g>;
   return (
     <g>
       {olhos}
-      <g transform={`translate(${fx} 14) scale(${0.5 + 0.5 * cf} 1)`}>{b}</g>
+      <g transform={`translate(${fx} 13) scale(${0.45 * (0.5 + 0.5 * cf)} 0.55)`}>{b}</g>
     </g>
   );
 };

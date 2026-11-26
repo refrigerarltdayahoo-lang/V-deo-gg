@@ -4,7 +4,7 @@ import { CENA, FALAS, TEMPO, TURMA, VOTO } from "./cristal01_dados";
 import { Escolha } from "./Escolha";
 import { Etiqueta, EtiquetaDireita } from "./Legenda";
 import { Visual3 } from "./motor3/boneco";
-import { Ambiente, cameraEm3, Cena3D, ChaveCam3, Legenda3, Luz, visualFigurante } from "./motor3/cena3d";
+import { Ambiente, cameraEm3, Cena3D, ChaveCam3, Legenda3, Luz, SombraDiagonal, visualFigurante } from "./motor3/cena3d";
 import { simulacao3 } from "./motor3/fisica3";
 import { FPS } from "./motor3/tempo";
 
@@ -19,10 +19,10 @@ const VISUAIS: Record<string, Visual3> = {
   teo: { pele: "#f0c08e", cabelo: "#e9c46a", penteado: "curto", bone: "#d9433a", ...ESCOLA } as Visual3,
   guarda: GUARDA,
 };
-const SALAO: Ambiente = { largura: 9, fundo: 14, altura: 5.5, parede: "#dcc69a", chao: "#cbb48a", padrao: "pedra", faixas: "#f0c43a" };
+const SALAO: Ambiente = { largura: 12, fundo: 14, altura: 10, parede: "#dcc69a", chao: "#d2b27c", teto: "#b9a275", padrao: "pedra", faixas: "#f0c43a" };
 
 const CAMERA: ChaveCam3[] = [
-  { t: 0, x: 0, y: 1.7, z: -3.2, ax: 0, ay: 1.3, az: 6, f: 950 },
+  { t: 0, x: 0.15, y: 1.25, z: 1.15, ax: 0.3, ay: 1.95, az: 8, f: 900, foco: 1.9 },
   { t: 3.0, x: 0.3, y: 1.5, z: 1.3, ax: 0.8, ay: 1.1, az: 6.2, f: 1000, dur: 1.6 },
   { t: 6.0, x: -1.0, y: 1.6, z: 4.4, ax: -1.6, ay: 1.5, az: 8.3, f: 1150, corte: true },
   { t: 6.7, x: 0.6, y: 1.9, z: -1.6, ax: 2.0, ay: 0.8, az: 7.0, f: 950, corte: true },
@@ -51,13 +51,13 @@ export const Cristal01: React.FC = () => {
         visuais={VISUAIS}
         falas={FALAS}
         ambiente={SALAO}
-        foco={Math.hypot(cam.ax - cam.x, cam.az - cam.z)}
         figurantes={{
           visual: (i) => (i < TURMA.length ? visualFigurante(i, ESCOLA) : GUARDA),
           cara: (i) => (i >= TURMA.length ? "neutro" : reacao ? (i % 2 ? "grito" : "susto") : T < 2.6 ? "canta" : "neutro"),
           braco: (i) => (i < TURMA.length && T >= 17.4 && i % 3 === 0 ? "aponta" : "solto"),
           olhaPara: reacao ? [2.7, 10.6] : undefined,
         }}
+        atras={<SombraDiagonal />}
         frente={<Luz t={tr} x={640} largura={480} />}
       />
       <AbsoluteFill style={{ background: "radial-gradient(ellipse 80% 65% at 50% 45%, rgba(0,0,0,0) 55%, rgba(16,10,40,0.6) 100%)" }} />

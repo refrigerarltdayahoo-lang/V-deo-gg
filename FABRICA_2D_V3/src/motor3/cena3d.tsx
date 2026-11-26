@@ -3,12 +3,12 @@ import { AbsoluteFill } from "remotion";
 import { fontFamily } from "../fontes";
 import { FalaRoteiro, sorteio, suave } from "./tempo";
 import { Sim3, Solido3 } from "./fisica3";
-import { Boneco, CONTORNO, DESENHOS3, tom, Visual3 } from "./boneco";
+import { Boneco, CONTORNO, DefsV3, DESENHOS3, tom, Visual3 } from "./boneco";
 
 // Camera em perspectiva (Fabrica 2D v3): fica num ponto e olha para outro, como uma camera de filmagem.
 // x para a direita, y para cima, z para o fundo (metros). f = lente (pixels): 900 normal, 1300 fechada.
-export type Cam3 = { x: number; y: number; z: number; ax: number; ay: number; az: number; f: number };
-export type ChaveCam3 = { t: number; x?: number; y?: number; z?: number; ax?: number; ay?: number; az?: number; f?: number; dur?: number; segue?: string; corte?: boolean };
+export type Cam3 = { x: number; y: number; z: number; ax: number; ay: number; az: number; f: number; foco?: number };
+export type ChaveCam3 = { t: number; x?: number; y?: number; z?: number; ax?: number; ay?: number; az?: number; f?: number; foco?: number; dur?: number; segue?: string; corte?: boolean };
 const PADRAO: Cam3 = { x: 0, y: 1.6, z: -3, ax: 0, ay: 1.2, az: 6, f: 950 };
 const CX = 540;
 const CY = 900;
@@ -65,7 +65,7 @@ export const cameraEm3 = (chaves: ChaveCam3[], T: number, sim: Sim3, frame: numb
     let c = { ...PADRAO };
     for (let j = 0; j <= i; j++) {
       const k = ks[j];
-      c = { x: k.x ?? c.x, y: k.y ?? c.y, z: k.z ?? c.z, ax: k.ax ?? c.ax, ay: k.ay ?? c.ay, az: k.az ?? c.az, f: k.f ?? c.f };
+      c = { x: k.x ?? c.x, y: k.y ?? c.y, z: k.z ?? c.z, ax: k.ax ?? c.ax, ay: k.ay ?? c.ay, az: k.az ?? c.az, f: k.f ?? c.f, foco: k.foco };
       const m = k.segue ? media(k.segue) : null;
       if (m) (c.ax = m[0]), (c.az = m[1]);
     }
@@ -81,7 +81,7 @@ export const cameraEm3 = (chaves: ChaveCam3[], T: number, sim: Sim3, frame: numb
     const b = resolve(i);
     const k = suave((T - ks[i].t) / (ks[i].dur ?? 1.2));
     const m = (p: number, q: number) => p + (q - p) * k;
-    cam = { x: m(a.x, b.x), y: m(a.y, b.y), z: m(a.z, b.z), ax: m(a.ax, b.ax), ay: m(a.ay, b.ay), az: m(a.az, b.az), f: m(a.f, b.f) };
+    cam = { x: m(a.x, b.x), y: m(a.y, b.y), z: m(a.z, b.z), ax: m(a.ax, b.ax), ay: m(a.ay, b.ay), az: m(a.az, b.az), f: m(a.f, b.f), foco: b.foco };
   }
   let tremor = 0;
   for (const im of sim.impactos) if (im.t <= tr && tr - im.t < 0.5 && im.v > 2) tremor += Math.min(1, (im.v * Math.min(im.massa, 70)) / 200) * Math.exp(-(tr - im.t) * 8);
@@ -142,16 +142,40 @@ export const Salao: React.FC<{ cam: Cam3; a: Ambiente }> = ({ cam, a }) => {
 };
 
 // ---------- luz ----------
-export const Luz: React.FC<{ t: number; x?: number; largura?: number; sombra?: boolean; cor?: string }> = ({ t, x = 700, largura = 460, sombra = true, cor = "#fff0c4" }) => (
+// Sombra azul na diagonal, so na parede (use no "atras" da cena, antes das pessoas).
+export const SombraDiagonal: React.FC = () => (
+  <g>
+    <defs>
+      <linearGradient id="v3-sombra2" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stopColor="#262c7a" stopOpacity={0.88} />
+        <stop offset="0.75" stopColor="#262c7a" stopOpacity={0.78} />
+        <stop offset="1" stopColor="#262c7a" stopOpacity={0.15} />
+      </linearGradient>
+    </defs>
+    <path d="M-40 -40 L140 -40 L1120 880 L1120 1060 L-40 1060 Z" fill="url(#v3-sombra2)" />
+  </g>
+);
+
+// Feixe de luz com poeira e brilho laranja embaixo (use no "frente" da cena).
+export const Luz: React.FC<{ t: number; x?: number; largura?: number; cor?: string }> = ({ t, x = 700, largura = 460, cor = "#fff0c4" }) => (
   <g>
     <defs>
       <linearGradient id="v3-feixe" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stopColor={cor} stopOpacity={0.6} />
-        <stop offset="1" stopColor={cor} stopOpacity={0} />
+        <stop offset="0" stopColor={cor} stopOpacity={0.28} />
+        <stop offset="0.45" stopColor={cor} stopOpacity={0} />
       </linearGradient>
+      <linearGradient id="v3-sombra" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stopColor="#262c7a" stopOpacity={0.86} />
+        <stop offset="0.7" stopColor="#262c7a" stopOpacity={0.72} />
+        <stop offset="1" stopColor="#1f2263" stopOpacity={0} />
+      </linearGradient>
+      <radialGradient id="v3-quente" cx="0.5" cy="0.95" r="0.7">
+        <stop offset="0" stopColor="#ff9a1f" stopOpacity={0.55} />
+        <stop offset="1" stopColor="#ffb13b" stopOpacity={0} />
+      </radialGradient>
     </defs>
-    {sombra ? <path d="M-40 -40 L560 -40 L-40 1300 Z" fill="#1b1640" opacity={0.32} /> : null}
     <path d={`M${x} -40 L${x + largura} -40 L${x + largura * 0.3 - 600} 1920 L${x - 900} 1920 Z`} fill="url(#v3-feixe)" style={{ mixBlendMode: "screen" }} />
+    <rect x={0} y={0} width={1080} height={1920} fill="url(#v3-quente)" style={{ mixBlendMode: "screen" }} />
     {Array.from({ length: 22 }, (_, i) => {
       const k = (i * 0.137 + t * 0.03 * (1 + (i % 3))) % 1;
       return <circle key={i} cx={x + largura * ((i * 0.61) % 1) - k * 1000} cy={k * 1800} r={2 + (i % 3)} fill="#ffffff" opacity={0.4 * (1 - k)} />;
@@ -194,8 +218,10 @@ export const Cena3D: React.FC<{
   ambiente: Ambiente;
   figurantes?: { visual: (i: number) => Visual3; cara?: (i: number) => import("./fisica3").Expr; braco?: (i: number) => import("./fisica3").Braco; olhaPara?: [number, number] };
   foco?: number; // distancia (m) que fica nitida; o resto desfoca
+  atras?: React.ReactNode; // na parede, antes das pessoas (SombraDiagonal)
   frente?: React.ReactNode; // luz e efeitos por cima
-}> = ({ sim, frame, tr, T, cam, visuais, falas = [], ambiente, figurantes, foco = 5, frente }) => {
+}> = ({ sim, frame, tr, T, cam, visuais, falas = [], ambiente, figurantes, foco: focoDado, atras, frente }) => {
+  const foco = cam.foco ?? focoDado ?? Math.hypot(cam.ax - cam.x, cam.az - cam.z);
   const q = sim.quadros[Math.max(0, Math.min(sim.quadros.length - 1, frame))];
   const b = base(cam);
   const camAng = (Math.atan2(b.w[0], b.w[2]) * 180) / Math.PI;
@@ -256,10 +282,10 @@ export const Cena3D: React.FC<{
               <feGaussianBlur stdDeviation={n * 1.1} />
             </filter>
           ))}
-          <filter id="v3-blur4" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation={4} /></filter>
-          <filter id="v3-blur12" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation={12} /></filter>
         </defs>
+        <DefsV3 />
         <Salao cam={cam} a={ambiente} />
+        {atras}
         {itens.map((it) => it.sombra)}
         {itens.map((it) => it.el)}
         {frente}
