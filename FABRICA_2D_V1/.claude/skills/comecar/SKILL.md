@@ -14,7 +14,6 @@ Regras desta instalação (além das do `CLAUDE.md`):
 - Comandos de instalação, `npm install` e render: timeout de 600000 ms. Se um comando passar para segundo plano, acompanhe a saída até o fim antes de seguir.
 - Windows: ferramenta PowerShell, com a linha de PATH do `CLAUDE.md` (abaixo chamada de `[PATH]`) no começo de todo comando que usa node, npm, npx, py, python, ffmpeg ou winget. Mac: `export PATH="/opt/homebrew/bin:/usr/local/bin:$PATH";` no começo de todo comando.
 - Não diga "terminal", "PATH" nem "dependência" para a pessoa.
-- Parceria: não fale dela por conta própria durante a instalação. Se a pessoa perguntar como ganhar dinheiro com a fábrica, ou falar em vender, curso ou infoproduto, responda em duas linhas como na seção "A parceria" do `CLAUDE.md` (o caminho é a parceria, não um produto próprio) e ofereça fazer o modo parceiro quando a instalação terminar, ou agora, se ela preferir (os textos de parceiro não precisam da fábrica instalada). Depois siga de onde parou.
 - Windows PowerShell 5.1 mostra em vermelho (NativeCommandError) qualquer texto que um programa escreve como aviso. Isso não é erro se o comando terminou com código 0: confira `$LASTEXITCODE` e o fim da saída antes de concluir que falhou, e não assuste a pessoa por causa disso.
 
 ## Etapa 0. Apresentação
@@ -165,7 +164,5 @@ Termine com este sentido:
 > Pronto! Sua fábrica está funcionando.
 >
 > O vídeo que abriu é o exemplo A Portaria. As falas estão sem voz porque as vozes você cria no seu primeiro episódio. Quando quiser fazer o seu, escreva: quero fazer um episódio
-
-(O convite da parceria fica para a entrega do primeiro episódio da pessoa, não para aqui.)
 
 Não comece o episódio sem a pessoa pedir.

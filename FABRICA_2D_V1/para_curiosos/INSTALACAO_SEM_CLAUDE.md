@@ -116,8 +116,8 @@ ffmpeg -version
 
 Se algum responder `command not found`, feche e abra o Terminal e tente de novo.
 
-4. Descompacte o arquivo ZIP com dois cliques, de preferência no disco interno do computador (HD externo e pendrive costumam quebrar a instalação). Ele cria a pasta `KIT_FABRICA_POV_v11`, que é a pasta do kit.
-5. No Terminal, entre na pasta do kit: digite `cd` seguido de um espaço, arraste a pasta `KIT_FABRICA_POV_v11` para a janela do Terminal e pressione Return.
+4. Descompacte o arquivo ZIP com dois cliques, de preferência no disco interno do computador (HD externo e pendrive costumam quebrar a instalação). Ele cria a pasta `FABRICA_2D_V1`, que é a pasta do kit.
+5. No Terminal, entre na pasta do kit: digite `cd` seguido de um espaço, arraste a pasta `FABRICA_2D_V1` para a janela do Terminal e pressione Return.
 6. Instale as dependências do projeto:
 
 ```
@@ -143,7 +143,7 @@ Pronto. Siga para a seção 5 e use os comandos marcados "No Mac".
 Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned -Force
 ```
 
-3. **Caminho com espaço.** Se a pasta do kit está em um caminho com espaço (por exemplo, `C:\Users\Maria Silva\Downloads\KIT_FABRICA_POV_v11`) e um comando diz que não encontra o arquivo ou a pasta, ponha o caminho entre aspas duplas: `cd "C:\Users\Maria Silva\Downloads\KIT_FABRICA_POV_v11"`. O jeito mais simples é usar a pasta `C:\fabrica-pov` do passo 1.
+3. **Caminho com espaço.** Se a pasta do kit está em um caminho com espaço (por exemplo, `C:\Users\Maria Silva\Downloads\FABRICA_2D_V1`) e um comando diz que não encontra o arquivo ou a pasta, ponha o caminho entre aspas duplas: `cd "C:\Users\Maria Silva\Downloads\FABRICA_2D_V1"`. O jeito mais simples é usar a pasta `C:\fabrica-pov` do passo 1.
 
 No Mac, se um comando responder `command not found`, feche e abra o Terminal.
 

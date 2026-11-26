@@ -1,8 +1,0 @@
-# Configuração do programa de parceiros da Fábrica POV.
-# O Claude lê este arquivo no modo parceiro. Não precisa mexer aqui.
-
-# Link de convite para virar parceiro (afiliado) na Kiwify:
-LINK_CONVITE=https://dashboard.kiwify.com/join/affiliate/1C8p5gQx
-
-# Comissão do parceiro em cada venda feita pelo link dele (em %):
-COMISSAO=60

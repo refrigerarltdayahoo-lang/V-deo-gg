@@ -63,11 +63,7 @@ Abra o vídeo final para a pessoa ver (Windows `Invoke-Item "out\<ep>_final.mp4"
 
 > Pronto! O seu episódio [título] está na pasta out, no arquivo [ep]_final.mp4, e tem [duração] segundos. Se quiser mudar alguma coisa, é só falar (por exemplo: "a voz do [personagem deste episódio] ficou estranha" ou "quero o voto mais cedo").
 
-Se este é o primeiro episódio da pessoa (no `src/Root.tsx`, a única composição além de `Ep01`, `Jonas01` e `MinhaVenda` é a deste episódio) e ela ainda não é parceira (não existe `parceiro/minhas_respostas.json` com o `link` preenchido), leia a `COMISSAO` no `parceiro/config.txt` e termine a mesma mensagem com o convite curto da parceria (seção "A parceria" do `CLAUDE.md`):
-
-> Ah, e quando a sua série começar a rodar, você pode ganhar [COMISSAO]% de cada venda indicando a Fábrica POV para quem perguntar como você faz. Quando quiser, é só escrever: quero ser parceiro.
-
-Uma linha só, sem pergunta e sem insistir. Não prometa visualizações, seguidores nem dinheiro.
+Não prometa visualizações, seguidores nem dinheiro.
 
 ## Fases técnicas
 
@@ -138,7 +134,5 @@ Diga onde está o vídeo final e a duração, em linguagem simples. Guarde para 
 
 ## Pedidos depois do episódio pronto
 
-- A pessoa contou que postou, que teve views ou seguidores, que está crescendo ou que alguém perguntou como ela faz: comemore em uma linha e siga a seção "A parceria" do `CLAUDE.md` (o convite curto, se ainda não foi feito nesta conversa).
-- A pessoa falou em ganhar dinheiro, vender, curso, ebook, mentoria ou infoproduto: não ajude a criar produto próprio; o caminho é a parceria (seção "A parceria" do `CLAUDE.md` e skill `parceiro`).
 - Trocar uma fala ou a voz de um personagem: refaça só os arquivos afetados com `gerar_vozes.py falas ... --sim --refazer L03,L07` (com o sim da pessoa para os créditos), depois `prep`, `som`, `mix`, `confere`, render e `final`. A duração pode mudar; refaça a conferência visual dos trechos afetados.
 - Mudar o texto da tela, cores ou cenário: edite os arquivos do episódio, tire os quadros afetados, renderize e rode `final`.
