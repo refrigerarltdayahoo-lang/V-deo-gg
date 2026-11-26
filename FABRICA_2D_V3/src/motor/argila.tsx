@@ -1,7 +1,6 @@
 import React from "react";
 
-// Fabrica 2D v3: estilo bloco. Cor chapada, topo um pouco mais claro e lado mais escuro, como um boneco 3D
-// de faces planas. As sombras no chao e os feixes de luz dao a profundidade.
+// Fabrica 2D v3: luz suave como animacao 3D low poly, com contorno fino da cor escurecida.
 
 export const DefsArgila: React.FC = () => (
   <defs>
@@ -58,38 +57,45 @@ export const misturaCor = (a: string, b: string, k: number) => {
   return paraHex(x[0] + (y[0] - x[0]) * k, x[1] + (y[1] - x[1]) * k, x[2] + (y[2] - x[2]) * k);
 };
 
-// ---------- formas (estilo bloco: cor chapada, topo claro, lado escuro) ----------
-type Luz = { luz?: number };
+// ---------- formas ----------
+type Luz = { luz?: number }; // 0 a 1: forca das camadas de luz (padrao 1)
 
-// Bloco: retangulo de cor chapada, faixa clara no topo e lado direito mais escuro (lado = true).
-export const Massa: React.FC<{ x: number; y: number; w: number; h: number; r?: number; cor: string; lado?: boolean } & Luz> = ({ x, y, w, h, r = 3, cor, lado, luz = 1 }) => {
-  const rr = Math.min(r, 3, w / 2, h / 2);
-  const W = Math.max(0.01, w);
-  const H = Math.max(0.01, h);
+// Retangulo arredondado com volume. x, y = canto de cima a esquerda.
+export const Massa: React.FC<{ x: number; y: number; w: number; h: number; r?: number; cor: string; lado?: boolean } & Luz> = ({ x, y, w, h, r = 8, cor, lado, luz = 1 }) => {
+  const rr = Math.min(r, w / 2, h / 2);
+  const p = { x, y, width: Math.max(0.01, w), height: Math.max(0.01, h), rx: rr, ry: rr };
   return (
     <g>
-      <rect x={x} y={y} width={W} height={H} rx={rr} fill={cor} />
-      <rect x={x} y={y} width={W} height={Math.min(H * 0.16, 7)} rx={rr} fill={tom(cor, 0.16)} opacity={luz} />
-      {lado ? <rect x={x + W * 0.8} y={y} width={W * 0.2} height={H} rx={rr} fill={tom(cor, -0.2)} opacity={luz} /> : null}
-      <rect x={x} y={y + H - Math.min(H * 0.1, 4)} width={W} height={Math.min(H * 0.1, 4)} fill={tom(cor, -0.18)} opacity={luz} />
+      <rect {...p} fill={cor} stroke={tom(cor, -0.5)} strokeWidth={1.4} strokeOpacity={0.6} />
+      <rect {...p} fill="url(#ar-vol)" opacity={luz * 0.8} />
+      <rect {...p} fill="url(#ar-borda)" opacity={luz} />
+      {lado ? <rect {...p} fill="url(#ar-lado)" opacity={luz} /> : null}
+      <rect {...p} fill="url(#ar-brilho)" opacity={luz * 0.9} />
     </g>
   );
 };
 
+// Elipse com volume.
 export const Bolota: React.FC<{ cx: number; cy: number; rx: number; ry?: number; cor: string } & Luz> = ({ cx, cy, rx, ry, cor, luz = 1 }) => {
-  const r2 = Math.max(0.01, ry ?? rx);
+  const p = { cx, cy, rx: Math.max(0.01, rx), ry: Math.max(0.01, ry ?? rx) };
   return (
     <g>
-      <ellipse cx={cx} cy={cy} rx={Math.max(0.01, rx)} ry={r2} fill={cor} />
-      <ellipse cx={cx - rx * 0.2} cy={cy - r2 * 0.35} rx={rx * 0.55} ry={r2 * 0.4} fill={tom(cor, 0.14)} opacity={luz * 0.8} />
+      <ellipse {...p} fill={cor} stroke={tom(cor, -0.5)} strokeWidth={1.4} strokeOpacity={0.6} />
+      <ellipse {...p} fill="url(#ar-vol)" opacity={luz * 0.8} />
+      <ellipse {...p} fill="url(#ar-borda)" opacity={luz} />
+      <ellipse {...p} fill="url(#ar-brilho)" opacity={luz} />
     </g>
   );
 };
 
+// Caminho qualquer com volume.
 export const Forma: React.FC<{ d: string; cor: string; lado?: boolean } & Luz> = ({ d, cor, lado, luz = 1 }) => (
   <g>
-    <path d={d} fill={cor} />
+    <path d={d} fill={cor} stroke={tom(cor, -0.5)} strokeWidth={1.4} strokeOpacity={0.6} />
+    <path d={d} fill="url(#ar-vol)" opacity={luz * 0.8} />
+    <path d={d} fill="url(#ar-borda)" opacity={luz * 0.8} />
     {lado ? <path d={d} fill="url(#ar-lado)" opacity={luz} /> : null}
+    <path d={d} fill="url(#ar-brilho)" opacity={luz * 0.8} />
   </g>
 );
 

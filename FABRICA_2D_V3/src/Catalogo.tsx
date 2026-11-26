@@ -54,7 +54,7 @@ const grade = (i: number, cols: number, x0: number, dx: number, y0: number, dy: 
 // ---------- personagens ----------
 export const FolhaPersonagens: React.FC = () => (
   <Fundo>
-    <Titulo t="PERSONAGENS" s="Fábrica 2D v3 · estilo bloco" />
+    <Titulo t="PERSONAGENS" s="Fábrica 2D v3 · estilo animação 3D" />
     <svg width={1080} height={1920} style={{ position: "absolute", inset: 0 }}>
       <DefsArgila />
       {ELENCO.map((p, i) => {

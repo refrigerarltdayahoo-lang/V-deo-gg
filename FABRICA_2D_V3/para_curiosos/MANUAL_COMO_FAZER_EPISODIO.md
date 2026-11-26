@@ -8,7 +8,7 @@ Manual para quem vai montar um episódio novo, seja você, seja o Claude trabalh
 
 Série animada vertical (1080x1920, 30 quadros por segundo) em **terceira pessoa**: a câmera olha a cena de lado, como um palco, e o público vê os personagens inteiros. Não existe primeira pessoa nesta versão.
 
-- **Estilo bloco.** Personagens com cabeça e corpo de caixas de faces planas (a face do lado fica mais escura quando o corpo gira), cores chapadas e sombra no chão. Cenas com profundidade: multidão em fileiras ao fundo, névoa e feixes de luz.
+- **Estilo animação 3D.** Personagens altos e magros, cabeça arredondada, olhos pequenos e juntos, boca em "o" quando falam, braços e pernas compridos, contorno fino e luz suave. Com `manga: "curta"` e `gola`, a camiseta ganha o friso na manga e na gola. Cenas com profundidade: multidão em fileiras ao fundo, névoa e feixes de luz.
 - **Física de verdade.** Gravidade, peso, atrito e quique. Nada atravessa nada: personagem não entra em parede, mesa ou outro personagem; caixa cai e fica em cima da mesa; bola quica e rola; personagem atingido com força cai sozinho.
 - **Sempre igual.** A física roda do começo ao fim e guarda a posição de tudo em cada quadro. Renderizar duas vezes dá o mesmo vídeo.
 - Cada episódio termina com um voto de uma palavra.

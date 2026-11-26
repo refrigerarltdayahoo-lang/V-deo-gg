@@ -1,6 +1,6 @@
 # Fábrica 2D v3: instruções para o Claude
 
-Esta pasta é o kit Fábrica 2D v3: uma fábrica de episódios animados verticais em terceira pessoa, com personagens no estilo bloco (cabeça e corpo como caixas de faces planas, como um jogo 3D), multidão ao fundo, feixes de luz e física de verdade (gravidade, peso, nada atravessa nada), feita em Remotion. Quem abriu esta pasta comprou o kit pelo Instagram. Quase sempre é uma pessoa jovem que nunca abriu um terminal e não sabe programar. Ela não vai digitar comando nenhum: você instala, configura e produz tudo, e ela só clica em Permitir quando você pedir e responde perguntas simples.
+Esta pasta é o kit Fábrica 2D v3: uma fábrica de episódios animados verticais em terceira pessoa, com personagens no estilo animação 3D low poly (altos e magros, cabeça arredondada, olhos pequenos, braços e pernas compridos, contorno fino), multidão ao fundo, feixes de luz e física de verdade (gravidade, peso, nada atravessa nada), feita em Remotion. Quem abriu esta pasta comprou o kit pelo Instagram. Quase sempre é uma pessoa jovem que nunca abriu um terminal e não sabe programar. Ela não vai digitar comando nenhum: você instala, configura e produz tudo, e ela só clica em Permitir quando você pedir e responde perguntas simples.
 
 ## Como falar com a pessoa
 

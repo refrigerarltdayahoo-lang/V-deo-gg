@@ -23,14 +23,14 @@ const VISUAIS: Record<string, Visual> = {
 };
 
 const CAMERA: ChaveCam[] = [
-  { t: 0, x: 0.3, y: 1.15, z: 255 },
-  { t: 3.2, x: 0.9, z: 300, dur: 1.5 },
-  { t: 6.0, x: 1.4, z: 250, dur: 0.4 },
-  { t: 10.4, x: 2.6, y: 1.25, z: 330, dur: 0.6 },
-  { t: 11.6, x: 1.2, y: 1.15, z: 245, dur: 0.8 },
-  { t: 15.0, x: 2.8, y: 1.3, z: 330, dur: 0.5 },
-  { t: 17.3, x: 0.2, y: 1.15, z: 255, dur: 0.6 },
-  { t: 19.1, x: 0.4, z: 330, dur: 0.4 },
+  { t: 0, x: 0.1, y: 1.3, z: 320 },
+  { t: 3.2, x: 0.9, z: 380, dur: 1.5 },
+  { t: 6.0, x: 1.3, z: 300, dur: 0.4 },
+  { t: 10.4, x: 3.0, y: 1.45, z: 420, dur: 0.6 },
+  { t: 11.6, x: 1.0, y: 1.3, z: 300, dur: 0.8 },
+  { t: 15.0, x: 3.1, y: 1.5, z: 420, dur: 0.5 },
+  { t: 17.3, x: -0.4, y: 1.3, z: 320, dur: 0.6 },
+  { t: 19.1, x: 0.4, z: 420, dur: 0.4 },
 ];
 
 export const Cristal01: React.FC = () => {
@@ -54,10 +54,9 @@ export const Cristal01: React.FC = () => {
           <g>
             <Salao cam={cam} />
             <Chao cam={cam} tipo="pedra" deParede />
-            <Multidao cam={cam} t={tr} de={-6} ate={7} p={0.5} passo={0.55} uniforme={ESCOLA} semente="a" cara={reacao ? "susto" : "neutro"} olha={reacao ? 3.6 : 1.4} />
-            <rect x={0} y={0} width={1080} height={1920} fill="#e9dcc0" opacity={0.28} />
-            <Multidao cam={cam} t={tr} de={-5} ate={6} p={0.66} passo={0.8} uniforme={ESCOLA} semente="b" cara={reacao ? "grito" : "sorriso"} olha={reacao ? 3.6 : 1.4} braco={T >= 17.4 ? "aponta" : "solto"} />
-            <rect x={0} y={0} width={1080} height={1920} fill="#e9dcc0" opacity={0.2} />
+            <Multidao cam={cam} t={tr} de={-6} ate={7} p={0.62} passo={0.7} uniforme={ESCOLA} semente="a" cara={reacao ? "susto" : "neutro"} olha={reacao ? 3.6 : 1.4} canta={T < 3} />
+            <rect x={0} y={0} width={1080} height={1920} fill="#e9dcc0" opacity={0.22} />
+            <Multidao cam={cam} t={tr} de={-5.5} ate={6.5} p={0.8} passo={1.05} uniforme={ESCOLA} semente="b" cara={reacao ? "grito" : "sorriso"} olha={reacao ? 3.6 : 1.4} braco={T >= 17.4 ? "aponta" : "solto"} />
           </g>
         }
         frente={<Feixe t={tr} x={820} largura={380} />}

@@ -1,9 +1,10 @@
 import React from "react";
-import { Forma, Massa, Oclusao, tom } from "./argila";
+import { Bolota, Forma, Massa, Oclusao, tom } from "./argila";
 import { Braco, EstadoAtor, Expr } from "./fisica";
 import { sorteio } from "./tempo";
 
-// Personagem estilo bloco (Fabrica 2D v3): cabeca e corpo como caixas de faces planas. Medidas em centimetros, origem no meio dos pes, y para baixo.
+// Personagem da Fabrica 2D v3: alto e magro, cabeca arredondada, olhos pequenos e juntos, boca em "o",
+// bracos e pernas compridos, contorno fino e luz suave (estilo animacao 3D low poly). Medidas em centimetros, origem no meio dos pes, y para baixo.
 // O corpo gira como um cilindro: "giro" 0 = de frente, 1 = de perfil para a direita, -1 = para a esquerda.
 
 export type Visual = {
@@ -57,25 +58,6 @@ const poseBraco = (b: Braco | "segura" | "empurra", s: number, o: number, perto:
       return { a1: s * 6, a2: 0 };
   }
 };
-// Caixa vista de frente que gira: face da frente (cor) e face do lado (mais escura) do lado de tras do giro.
-const Caixa: React.FC<{ y: number; h: number; w: number; d: number; g: number; cor: string; dx?: number }> = ({ y, h, w, d, g, cor, dx = 0 }) => {
-  const c = Math.sqrt(1 - g * g);
-  const wf = w * c;
-  const ws = d * Math.abs(g);
-  const x0 = dx - (wf + ws) / 2;
-  const xs = g > 0 ? x0 : x0 + wf;
-  const xf = g > 0 ? x0 + ws : x0;
-  return (
-    <g>
-      {ws > 0.5 ? <rect x={xs} y={y} width={ws} height={h} rx={2} fill={tom(cor, -0.24)} /> : null}
-      <rect x={xf} y={y} width={wf} height={h} rx={2} fill={cor} />
-      <rect x={xf} y={y} width={wf} height={Math.min(6, h * 0.12)} rx={2} fill={tom(cor, 0.14)} />
-      <rect x={Math.min(xs, xf)} y={y + h - 3} width={wf + ws} height={3} fill={tom(cor, -0.16)} />
-    </g>
-  );
-};
-const frenteX = (w: number, d: number, g: number) => (g >= 0 ? 1 : -1) * (d * Math.abs(g)) / 2 + 0 * w;
-
 const misturaAng = (x: Angulos, y: Angulos, k: number): Angulos => ({ a1: x.a1 + (y.a1 - x.a1) * k, a2: x.a2 + (y.a2 - x.a2) * k });
 
 export const Personagem: React.FC<{
@@ -96,8 +78,8 @@ export const Personagem: React.FC<{
   const sw = Math.sin(e.passo);
   const sentado = e.pose === "sentado";
   const noAr = e.pose === "no_ar";
-  const hs = sentado ? ((e.assentoY - e.y) * 100) / esc : 84;
-  const desce = sentado ? 84 - hs : 0;
+  const hs = sentado ? ((e.assentoY - e.y) * 100) / esc : 90;
+  const desce = sentado ? 90 - hs : 0;
   const bob = sentado ? 0 : -Math.abs(Math.cos(e.passo)) * 3.2 * Math.min(1, amp) + (noAr ? -4 : 0);
   const resp = Math.sin(t * 2.1 + sem * 6);
   const sx = 1 + 0.1 * e.amassa;
@@ -109,7 +91,7 @@ export const Personagem: React.FC<{
   // ---------- pernas ----------
   const pernas = [-1, 1].map((s) => {
     const prof = -s * Math.sin(phi); // > 0 = mais perto da camera
-    const xq = s * 12 * c + g * 2;
+    const xq = s * 8.5 * c + g * 2;
     const fase = s === -1 ? sw : -sw;
     const lev = Math.max(0, s === -1 ? Math.cos(e.passo) : -Math.cos(e.passo)) * 8 * Math.min(1, amp);
     let el: React.ReactNode;
@@ -126,14 +108,14 @@ export const Personagem: React.FC<{
     } else {
       const xp = xq + fase * 14 * amp * o * Math.max(0.35, Math.abs(g)) + (noAr ? s * 3 + o * 5 : 0);
       const yp = -6 - lev - (noAr ? 16 : 0);
-      const ang = (Math.atan2(xp - xq, yp + 84) * 180) / Math.PI;
-      const comp = Math.hypot(xp - xq, yp + 84);
+      const ang = (Math.atan2(xp - xq, yp + 90) * 180) / Math.PI;
+      const comp = Math.hypot(xp - xq, yp + 90);
       el = (
         <g key={s}>
-          <g transform={`translate(${xq} ${-84}) rotate(${-ang})`}>
-            <Massa x={-9} y={-4} w={18} h={comp + 4} r={3} cor={tom(v.calca, prof < -0.2 ? -0.12 : 0)} />
+          <g transform={`translate(${xq} ${-90}) rotate(${-ang})`}>
+            <Massa x={-7.5} y={-4} w={15} h={comp + 4} r={6} cor={tom(v.calca, prof < -0.2 ? -0.12 : 0)} />
           </g>
-          <Massa x={xp - 13 + g * 5} y={yp - 6} w={26} h={12} r={5.5} cor={sapato} />
+          <Massa x={xp - 10 + g * 4} y={yp - 4} w={20} h={7} r={3.5} cor={sapato} />
         </g>
       );
     }
@@ -141,11 +123,11 @@ export const Personagem: React.FC<{
   });
 
   // ---------- bracos ----------
-  const larg = 62 * (0.62 + 0.38 * c);
+  const larg = 50 * (0.66 + 0.34 * c);
   const bracos = [-1, 1].map((s) => {
     const prof = -s * Math.sin(phi);
     const perto = Math.abs(g) < 0.12 ? s === 1 : prof > 0;
-    const xo = s * 31 * c + g * 2;
+    const xo = s * 26 * c + g * 2;
     const balanco = (s === -1 ? -sw : sw) * o * 22 * Math.min(1, amp);
     let ang = poseBraco(e.braco, s, o, perto, t);
     if (e.bracoK < 1) ang = misturaAng(poseBraco(e.bracoAntes, s, o, perto, t), ang, e.bracoK);
@@ -154,12 +136,18 @@ export const Personagem: React.FC<{
     if (e.pegaK > 0.01) ang = misturaAng(ang, poseBraco("segura", s, o, perto, t), e.pegaK);
     const mangaCor = tom(v.camisa, prof < -0.2 ? -0.1 : 0);
     const el = (
-      <g key={s} transform={`translate(${xo} ${-128}) rotate(${-ang.a1})`}>
-        <Massa x={-8.5} y={-7} w={17} h={36} r={8.5} cor={mangaCor} />
-        <g transform={`translate(0 27) rotate(${-ang.a2})`}>
-          <Massa x={-8} y={-5} w={16} h={31} r={8} cor={curto ? tom(pele, prof < -0.2 ? -0.08 : 0) : mangaCor} />
-          <Massa x={-8.5} y={22} w={17} h={16} r={6} cor={tom(pele, prof < -0.2 ? -0.08 : 0)} />
+      <g key={s} transform={`translate(${xo} ${-132}) rotate(${-ang.a1})`}>
+        <Massa x={-5.5} y={-4} w={11} h={46} r={5.5} cor={curto ? tom(pele, prof < -0.2 ? -0.08 : 0) : mangaCor} />
+        <g transform={`translate(0 40) rotate(${-ang.a2})`}>
+          <Massa x={-5} y={-4} w={10} h={38} r={5} cor={curto ? tom(pele, prof < -0.2 ? -0.08 : 0) : mangaCor} />
+          <Massa x={-6.5} y={31} w={13} h={13} r={6} cor={tom(pele, prof < -0.2 ? -0.08 : 0)} />
         </g>
+        {curto ? (
+          <g>
+            <Massa x={-9} y={-8} w={18} h={22} r={7} cor={mangaCor} />
+            {v.gola ? <rect x={-9} y={11} width={18} height={3.2} rx={1.5} fill={v.gola} /> : null}
+          </g>
+        ) : null}
       </g>
     );
     return { prof, el };
@@ -168,18 +156,18 @@ export const Personagem: React.FC<{
   // ---------- tronco ----------
   const tronco = (
     <g>
-      {v.mochila && Math.abs(g) > 0.15 ? <Massa x={-g * 26 - 22} y={-134} w={44} h={52} r={12} cor={v.mochila} /> : null}
-      {v.saia ? <Forma d={`M${-larg / 2 + 2} -86 L${larg / 2 - 2} -86 L${larg / 2 + 7} -50 Q0 -44 ${-larg / 2 - 7} -50 Z`} cor={v.saia} /> : null}
-      {v.capa ? <Massa x={-g * 22 - 30} y={-136} w={60} h={110} r={4} cor={tom(v.capa, -0.1)} /> : null}
-      <Caixa y={-137} h={60} w={56} d={30} g={g} cor={v.camisa} />
-      {v.gola ? <rect x={frenteX(56, 30, g) - 28 * c} y={-137} width={56 * c} height={5} fill={v.gola} /> : null}
+      {v.mochila && Math.abs(g) > 0.15 ? <Massa x={-g * 22 - 19} y={-136} w={38} h={46} r={10} cor={v.mochila} /> : null}
+      {v.saia ? <Forma d={`M${-larg / 2 + 2} -92 L${larg / 2 - 2} -92 L${larg / 2 + 8} -54 Q0 -48 ${-larg / 2 - 8} -54 Z`} cor={v.saia} /> : null}
+      {v.capa ? <Massa x={-g * 20 - 28} y={-138} w={56} h={112} r={6} cor={tom(v.capa, -0.1)} /> : null}
+      <Massa x={-larg / 2} y={-139} w={larg} h={53} r={11} cor={v.camisa} lado />
+      {v.gola ? <path d={`M${g * 20 - 9 * (0.4 + 0.6 * c)} -139 q${9 * (0.4 + 0.6 * c)} 9 ${18 * (0.4 + 0.6 * c)} 0`} fill="none" stroke={v.gola} strokeWidth={3} /> : null}
       {v.mochila
         ? [-0.55, 0.55].map((th, i) =>
             Math.cos(th + phi) > 0.1 ? <rect key={i} x={29 * Math.sin(th + phi) - 3} y={-136} width={6 * Math.cos(th + phi)} height={40} rx={3} fill={tom(v.mochila!, -0.25)} /> : null,
           )
         : null}
       {v.estampa && Math.cos(-0.5 + phi) > 0.2 ? (
-        <g transform={`translate(${29 * Math.sin(-0.5 + phi)} ${-116}) scale(${Math.cos(-0.5 + phi)} 1)`}>
+        <g transform={`translate(${21 * Math.sin(-0.5 + phi)} ${-122}) scale(${0.8 * Math.cos(-0.5 + phi)} 0.8)`}>
           <path d="M-6 -6 h12 v7 q0 6 -6 8 q-6 -2 -6 -8 Z" fill={v.estampa} />
           <path d="M-3 -3 h6 v3.5 q0 3 -3 4 q-3 -1 -3 -4 Z" fill={tom(v.estampa, 0.45)} />
         </g>
@@ -188,29 +176,31 @@ export const Personagem: React.FC<{
   );
 
   // ---------- cabeca ----------
-  const hw = 31;
-  const fx = frenteX(60, 50, g);
+  const hw = 27.5 * (0.86 + 0.14 * c);
   const cab = (
-    <g transform={`translate(${g * 3} ${-166})`}>
+    <g transform={`translate(${g * 3} ${-165})`}>
       <Cabelo v={v} hw={hw} g={g} o={o} atras />
-      <Caixa y={-31} h={60} w={60} d={50} g={g} cor={pele} />
-      {v.barba ? <rect x={fx - 29 * c} y={6} width={58 * c} height={23} rx={3} fill={v.barba} /> : null}
+      {v.elmo ? null : <Massa x={-hw} y={-30} w={2 * hw} h={59} r={20} cor={pele} lado />}
+      {v.barba ? <path d={`M${-hw + 3 + g * 6} 2 Q${-hw + 4 + g * 6} 31 ${g * 10} 31 Q${hw - 4 + g * 6} 31 ${hw - 3 + g * 6} 2 Q${hw * 0.5 + g * 8} 19 ${g * 10} 21 Q${-hw * 0.5 + g * 8} 19 ${-hw + 3 + g * 6} 2 Z`} fill={v.barba} /> : null}
       <Cabelo v={v} hw={hw} g={g} o={o} />
-      {c > 0.2 && !v.elmo ? (
-        <g transform={`translate(${fx} 0) scale(${c} 1)`}>
-          <Rosto v={v} phi={0} cara={e.cara} boca={boca} olhar={[olhar[0] + g * 0.7, olhar[1]]} t={t} sem={sem} />
-          {v.oculos ? <Oculos phi={0} cor={v.oculos} /> : null}
+      <Rosto v={v} phi={phi} cara={e.cara} boca={boca} olhar={olhar} t={t} sem={sem} />
+      {v.oculos ? <Oculos phi={phi} cor={v.oculos} /> : null}
+      {v.elmo ? (
+        <g>
+          <Massa x={-hw - 4} y={-31} w={2 * hw + 8} h={62} r={18} cor={v.elmo} lado />
+          <rect x={g * 14 - 16} y={-6} width={32} height={4.5} rx={2} fill="#1d2230" />
+          <rect x={g * 14 - 2} y={-6} width={4} height={22} fill="#1d2230" opacity={0.75} />
+          <path d={`M${-g * 10 - 3} -31 q5 -26 20 -30 q-4 18 -10 30 Z`} fill="#d9433a" />
         </g>
       ) : null}
-      {v.elmo ? <Elmo cor={v.elmo} g={g} c={c} fx={fx} /> : null}
-      {v.coroa ? <path d={`M${fx - 24 * c} -31 l0 -16 l${10 * c} 9 l${14 * c} -14 l${14 * c} 14 l${10 * c} -9 l0 16 Z`} fill={v.coroa} /> : null}
+      {v.coroa ? <path d={`M${-17 + g * 4} -26 l0 -14 l8 7 l9 -12 l9 12 l8 -7 l0 14 Z`} fill={v.coroa} stroke={tom(v.coroa, -0.4)} strokeWidth={1.2} /> : null}
     </g>
   );
   const lanca = v.lanca ? (
     <g>
-      <rect x={-o * 40 - 3} y={-260} width={6} height={258} rx={3} fill={v.lanca} />
-      <path d={`M${-o * 40 - 8} -258 l8 -26 l8 26 Z`} fill="#d9dee8" />
-      <rect x={-o * 40 - 9} y={-250} width={18} height={14} fill="#c0392b" />
+      <rect x={-o * 30 - 2.5} y={-250} width={5} height={248} rx={2.5} fill={v.lanca} />
+      <path d={`M${-o * 30 - 7} -248 l7 -24 l7 24 Z`} fill="#d9dee8" />
+      <rect x={-o * 30 - 8} y={-240} width={16} height={12} fill="#c0392b" />
     </g>
   ) : null;
 
@@ -224,7 +214,7 @@ export const Personagem: React.FC<{
       <g transform={`translate(0 ${desce + bob})`}>
         {atrasB.map((b) => b.el)}
         <g transform={`translate(0 ${-136}) scale(1 ${1 + 0.008 * resp}) translate(0 136)`}>{tronco}</g>
-        <Oclusao cx={g * 4} cy={-136} rx={24} ry={6} op={0.28} />
+        <Oclusao cx={g * 4} cy={-139} rx={17} ry={5} op={0.28} />
         {frenteB.map((b) => b.el)}
         {cab}
         {lanca}
@@ -233,57 +223,50 @@ export const Personagem: React.FC<{
   );
 };
 
-const Cabelo: React.FC<{ v: Visual; hw: number; g: number; o: number; atras?: boolean }> = ({ v, g, o, atras }) => {
+const Cabelo: React.FC<{ v: Visual; hw: number; g: number; o: number; atras?: boolean }> = ({ v, hw, g, o, atras }) => {
   const p = v.penteado ?? "curto";
   const cor = v.cabelo;
-  const c = Math.sqrt(1 - g * g);
-  const lg = 60 * c + 50 * Math.abs(g) + 4;
-  const fx = frenteX(60, 50, g);
-  if (v.elmo) return null;
+  const fx = g * 10;
   if (atras) {
-    if (p === "longo") return <rect x={-lg / 2 - 2} y={-26} width={lg + 4} height={66} rx={3} fill={tom(cor, -0.12)} />;
-    if (p === "rabo") return <rect x={-o * 34 - 7} y={-14} width={14} height={40} rx={3} fill={tom(cor, -0.1)} />;
+    if (p === "longo") return <Massa x={-hw - 4 - g * 5} y={-22} w={2 * hw + 8} h={58} r={14} cor={tom(cor, -0.08)} />;
+    if (p === "rabo") return <g transform={`translate(${-o * (hw * Math.abs(g)) - g * 4} -10) rotate(${o * 18})`}><Massa x={-8} y={0} w={16} h={44} r={8} cor={tom(cor, -0.06)} /></g>;
+    if (p === "coque") return <Bolota cx={-g * 13} cy={-32} rx={10} cor={cor} />;
+    if (p === "cacheado") return <Bolota cx={-g * 5} cy={-12} rx={hw + 9} ry={25} cor={tom(cor, -0.06)} />;
     return null;
   }
   if (v.bone) {
+    const aba = (
+      <ellipse cx={fx * 1.6 + g * 12} cy={-13} rx={hw * (0.55 + 0.5 * Math.abs(g))} ry={5.5} fill={tom(v.bone, -0.15)} />
+    );
     return (
       <g>
-        <rect x={-lg / 2} y={-40} width={lg} height={16} rx={3} fill={v.bone} />
-        <rect x={fx - 30 * c + (g > 0 ? 10 : g < 0 ? -10 : 0)} y={-26} width={60 * c} height={6} fill={tom(v.bone, -0.18)} />
+        <Forma d={`M${-hw - 2} -12 C${-hw - 3} -40 ${hw + 3} -40 ${hw + 2} -12 Z`} cor={v.bone} />
+        {aba}
       </g>
     );
   }
-  if (p === "careca") return null;
-  const altura = p === "cacheado" ? 26 : 16;
+  if (p === "careca") return <ellipse cx={-hw * 0.3} cy={-22} rx={9} ry={4} fill="#ffffff" opacity={0.18} />;
+  const franja = `M${-hw - 1.5} -5 C${-hw - 3} -42 ${hw + 3} -42 ${hw + 1.5} -5 Q${hw * 0.15 + fx} -26 ${-hw - 1.5} -5 Z`;
   return (
     <g>
-      <rect x={-lg / 2} y={-31 - altura + 10} width={lg} height={altura} rx={3} fill={cor} />
-      <rect x={fx - 30 * c} y={-23} width={60 * c} height={7} fill={cor} />
-      {p === "topete" ? <rect x={fx - 14 * c + o * 4} y={-43} width={28 * c} height={10} rx={3} fill={tom(cor, 0.06)} /> : null}
-      {p === "coque" ? <rect x={-g * 14 - 11} y={-48} width={22} height={14} rx={4} fill={cor} /> : null}
+      {p === "cacheado"
+        ? [-1, -0.6, -0.2, 0.2, 0.6, 1].map((k, i) => <Bolota key={i} cx={k * hw * 0.95} cy={-21 - Math.cos(k * 1.2) * 6} rx={10} cor={cor} />)
+        : <Forma d={franja} cor={cor} />}
+      {p === "topete" ? <Bolota cx={fx * 0.6 + o * 4} cy={-27} rx={13} ry={8} cor={cor} /> : null}
       {p === "longo" ? <>
-        <rect x={fx - 31 * c - 3} y={-24} width={10} height={58} rx={2} fill={cor} />
-        <rect x={fx + 31 * c - 7} y={-24} width={10} height={58} rx={2} fill={cor} />
+        <Massa x={-hw - 3} y={-10} w={9} h={44} r={4} cor={cor} />
+        <Massa x={hw - 6} y={-10} w={9} h={44} r={4} cor={cor} />
       </> : null}
     </g>
   );
 };
 
-const Elmo: React.FC<{ cor: string; g: number; c: number; fx: number }> = ({ cor, g, c, fx }) => (
-  <g>
-    <Caixa y={-36} h={70} w={64} d={54} g={g} cor={cor} />
-    {c > 0.2 ? <rect x={fx - 22 * c} y={-6} width={44 * c} height={5} fill="#1d2230" /> : null}
-    {c > 0.2 ? <rect x={fx - 2.5} y={-6} width={5} height={26} fill="#1d2230" opacity={0.7} /> : null}
-    <path d={`M${-g * 8 - 4} -36 q6 -30 22 -36 q-4 20 -10 36 Z`} fill="#d9433a" />
-  </g>
-);
-
 const Oculos: React.FC<{ phi: number; cor: string }> = ({ phi, cor }) => {
   const olhos = [-0.48, 0.48].map((th) => ({ x: 30 * Math.sin(th + phi), k: Math.cos(th + phi) }));
   return (
     <g fill="#ffffff" fillOpacity={0.15} stroke={cor} strokeWidth={3}>
-      {olhos.map((e, i) => (e.k > 0.1 ? <rect key={i} x={e.x - 13.5 * e.k} y={-21} width={27 * e.k} height={22} rx={7} /> : null))}
-      {olhos[0].k > 0.1 && olhos[1].k > 0.1 ? <line x1={olhos[0].x + 13.5 * olhos[0].k} y1={-12} x2={olhos[1].x - 13.5 * olhos[1].k} y2={-12} /> : null}
+      {olhos.map((e, i) => (e.k > 0.1 ? <rect key={i} x={e.x * 0.62 - 8 * e.k} y={-9} width={16 * e.k} height={13} rx={4} /> : null))}
+      {olhos[0].k > 0.1 && olhos[1].k > 0.1 ? <line x1={olhos[0].x * 0.62 + 8 * olhos[0].k} y1={-3} x2={olhos[1].x * 0.62 - 8 * olhos[1].k} y2={-3} /> : null}
     </g>
   );
 };
@@ -300,7 +283,7 @@ const Rosto: React.FC<{ v: Visual; phi: number; cara: Expr; boca: number; olhar:
     const x = 30 * Math.sin(th + phi);
     const s = (th < 0 ? -1 : 1);
     return (
-      <g key={i} transform={`translate(${x * 0.85} -3) scale(${0.35 + 0.65 * k} 1)`}>
+      <g key={i} transform={`translate(${x * 0.62} -2) scale(${0.6 * (0.35 + 0.65 * k)} 0.62)`}>
         {fechado || pisca ? (
           cara === "risada" ? (
             <path d="M-7 3 Q0 -7 7 3" fill="none" stroke={INK} strokeWidth={2.8} />
@@ -309,8 +292,8 @@ const Rosto: React.FC<{ v: Visual; phi: number; cara: Expr; boca: number; olhar:
           )
         ) : (
           <g>
-            <ellipse rx={cara === "susto" || cara === "grito" ? 7.5 : 6.5} ry={cara === "susto" || cara === "grito" ? 8.5 : 7.5} fill="#fbfbfd" />
-            <circle cx={px * 0.6} cy={py * 0.6} r={cara === "susto" || cara === "grito" ? 2.6 : 3.4} fill="#16161c" />
+            <circle r={cara === "susto" || cara === "grito" ? 11.5 : 10.5} fill="#fbfbfd" />
+            <circle cx={px} cy={py} r={cara === "susto" || cara === "grito" ? 3.8 : 4.9} fill="#16161c" />
             <circle cx={px - 1.4} cy={py - 1.6} r={1.2} fill="#ffffff" opacity={0.85} />
           </g>
         )}
@@ -366,8 +349,8 @@ const Rosto: React.FC<{ v: Visual; phi: number; cara: Expr; boca: number; olhar:
   return (
     <g>
       {olhos}
-      {mk > 0.15 ? <g transform={`translate(${mx} 16) scale(${0.6 * (0.3 + 0.7 * mk)} 0.7)`}>{b}</g> : null}
-      {cara === "susto" ? <path d={`M${24 - mx * 0.2} -26 q6 9 0 13 q-6 -4 0 -13 z`} fill="#7fc3ff" opacity={0.95} /> : null}
+      {mk > 0.15 ? <g transform={`translate(${mx * 0.75} 13) scale(${0.55 * (0.3 + 0.7 * mk)} 0.6)`}>{b}</g> : null}
+      {cara === "susto" ? <path d={`M${18 - mx * 0.2} -22 q5 7 0 10 q-5 -3 0 -10 z`} fill="#7fc3ff" opacity={0.95} /> : null}
       {cara === "triste" && Math.sin(t * 2) > 0 ? <ellipse cx={mx - 14} cy={4} rx={2.4} ry={3.6} fill="#7fc3ff" /> : null}
       {cara === "dormindo" ? <text x={36} y={-30} fontSize={16} fontWeight={800} fill={tom(v.cabelo, 0.5)} opacity={0.6 + 0.4 * Math.sin(t * 2)}>z</text> : null}
     </g>
