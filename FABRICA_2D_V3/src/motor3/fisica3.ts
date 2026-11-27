@@ -11,7 +11,7 @@ export type Solido3 = { id: string; desenho?: string; x: number; z: number; w: n
 // Objeto solto: base redonda de raio r, altura h. y = altura da base (padrao: no chao ou em cima de um solido).
 export type Objeto3 = { id: string; desenho?: string; x: number; z: number; y?: number; r: number; h?: number; massa: number; quique?: number; cor?: string; texto?: string };
 // Personagem. olha: angulo em graus (0 = de frente para a camera, 90 = para a direita, 180 = de costas).
-export type Ator3 = { id: string; x: number; z: number; olha?: number; escala?: number; derruba?: number };
+export type Ator3 = { id: string; x: number; z: number; olha?: number; escala?: number; derruba?: number; massa?: number };
 // Figurante: fica parado no lugar (turma, guardas, plateia). Ocupa espaco: ninguem passa por dentro dele.
 export type Figurante = { x: number; z: number; olha?: number; escala?: number; visual?: string; semente?: number };
 
@@ -30,6 +30,8 @@ export type Acao3 = {
   joga?: [number, number]; // [para frente, para cima] m/s
   tomba?: boolean; // cai deitado
   levanta?: boolean;
+  teleporta?: [number, number]; // aparece neste [x, z] na hora
+  fixaY?: number | null; // fica parado no ar nesta altura (pendurado); null solta
   empurrao?: [number, number, number]; // objeto: soma velocidade [x, y, z]
   cara?: Expr;
   braco?: Braco;
@@ -89,15 +91,16 @@ export const simula3 = (cena: Cena3, tempo: Tempo): Sim3 => {
   type Ct = {
     a: Ator3; b: Body; esc: number; massa: number; alvo: [number, number] | null; vel: number; ang: number; vira: number | string | null;
     y: number; vy: number; caido: boolean; passo: number; ritmo: number; cara: Expr; braco: Braco; bracoAntes: Braco; bracoT: number;
-    segura: string | null; pegaK: number; depois: string | null; olhar: string; amassa: number;
+    segura: string | null; pegaK: number; depois: string | null; olhar: string; amassa: number; fixoY: number | null;
   };
   const atores = new Map<string, Ct>();
   for (const a of cena.atores) {
     const esc = a.escala ?? 1;
+    const massa = a.massa ?? 70 * esc;
     const b = world.createBody({ type: "dynamic", position: Vec2(a.x, a.z), fixedRotation: true });
-    b.createFixture({ shape: new CircleShape(RAIO * esc), density: (70 * esc) / (Math.PI * RAIO * RAIO * esc * esc), friction: 0, userData: a.id });
-    atores.set(a.id, { a, b, esc, massa: 70 * esc, alvo: null, vel: 1.3, ang: a.olha ?? 0, vira: null, y: 0, vy: 0, caido: false, passo: 0, ritmo: 0,
-      cara: "neutro", braco: "solto", bracoAntes: "solto", bracoT: -9, segura: null, pegaK: 0, depois: null, olhar: "frente", amassa: 0 });
+    b.createFixture({ shape: new CircleShape(RAIO * esc), density: massa / (Math.PI * RAIO * RAIO * esc * esc), friction: 0, userData: a.id });
+    atores.set(a.id, { a, b, esc, massa, alvo: null, vel: 1.3, ang: a.olha ?? 0, vira: null, y: 0, vy: 0, caido: false, passo: 0, ritmo: 0,
+      cara: "neutro", braco: "solto", bracoAntes: "solto", bracoT: -9, segura: null, pegaK: 0, depois: null, olhar: "frente", amassa: 0, fixoY: null });
   }
 
   // objeto em cima de um solido nao bate nele de lado; objeto na mao nao bate em nada
@@ -198,6 +201,8 @@ export const simula3 = (cena: Cena3, tempo: Tempo): Sim3 => {
     if (ac.joga) solta(c, ac.joga[0], ac.joga[1]);
     if (ac.tomba) (c.caido = true), solta(c);
     if (ac.levanta) c.caido = false;
+    if (ac.teleporta) c.b.setTransform(Vec2(ac.teleporta[0], ac.teleporta[1]), 0), c.b.setLinearVelocity(Vec2(0, 0)), (c.alvo = null);
+    if (ac.fixaY !== undefined) (c.fixoY = ac.fixaY), (c.vy = 0);
   };
 
   const quadros: Quadro3[] = [];
@@ -257,8 +262,9 @@ export const simula3 = (cena: Cena3, tempo: Tempo): Sim3 => {
         }
         let da = ((alvoAng - c.ang + 540) % 360) - 180;
         c.ang += da * (1 - Math.exp(-DT * 7));
-        // altura (pulo)
-        if (c.y > 0 || c.vy > 0) {
+        // altura (pulo); pendurado fica parado no ar
+        if (c.fixoY !== null) (c.y = c.fixoY), (c.vy = 0);
+        else if (c.y > 0 || c.vy > 0) {
           c.vy -= G * DT;
           c.y += c.vy * DT;
           if (c.y <= 0) {

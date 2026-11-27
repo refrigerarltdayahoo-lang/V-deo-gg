@@ -72,6 +72,7 @@ export type Visual3 = {
   lanca?: string;
   capa?: string;
   coroa?: string;
+  olhosVermelhos?: boolean; // elmo com o visor brilhando
 };
 
 type Ang = { a1: number; a2: number };
@@ -207,7 +208,8 @@ const Cabeca: React.FC<{ v: Visual3; g: number; cf: number; costas: boolean; car
     return (
       <g transform="translate(0 -165)">
         <Peca x={-hw - 3} y={-32} w={2 * hw + 6} h={64} r={20} cor={v.elmo} />
-        {!costas ? <rect x={fx - 17 * cf} y={-6} width={34 * cf} height={5} rx={2} fill={CONTORNO} /> : null}
+        {!costas ? <rect x={fx - 17 * cf} y={-6} width={34 * cf} height={5} rx={2} fill={v.olhosVermelhos ? "#ff3b2f" : CONTORNO} /> : null}
+        {!costas && v.olhosVermelhos ? <rect x={fx - 22 * cf} y={-10} width={44 * cf} height={13} rx={6} fill="#ff3b2f" opacity={0.45} filter="url(#v3-blur4)" /> : null}
         {!costas ? <rect x={fx - 2.5} y={-6} width={5} height={22} fill={CONTORNO} opacity={0.8} /> : null}
         <Caminho d={`M${-g * 8 - 3} -32 q5 -26 20 -30 q-4 18 -10 30 Z`} cor="#d9433a" linha={1.8} />
       </g>
@@ -423,4 +425,110 @@ const quadro: D = ({ w, h, cor = "#7cc4d8" }) => (
     <rect x={-w * 50 + 6} y={-h * 100 + 6} width={w * 100 - 12} height={h * 100 - 12} fill={cor} />
   </g>
 );
-export const DESENHOS3: Record<string, D> = { coluna, pedestal, estandarte, tocha, trono, porta, janela, mesa, cadeira, armario, caixa, cristal, bola, planta, quadro };
+const relogio: D = ({ w, h, t = 0, texto }) => {
+  const W = w * 100;
+  const H = h * 100;
+  const bate = texto ? Math.max(0, 1 - Math.abs(((t - Number(texto)) % 1.1) - 0.1) * 4) * (t >= Number(texto) && t < Number(texto) + 14 ? 1 : 0) : 0;
+  return (
+    <g>
+      {bate > 0 ? <circle cx={0} cy={-H * 0.78} r={W * 1.2} fill="#ffd76a" opacity={0.5 * bate} filter="url(#v3-blur12)" /> : null}
+      <Peca x={-W / 2} y={-H} w={W} h={H} r={W * 0.3} cor="#6e4326" />
+      <Peca x={-W * 0.38} y={-H * 0.42} w={W * 0.76} h={H * 0.36} r={6} cor="#4f2f1a" />
+      <circle cx={0} cy={-H * 0.78} r={W * 0.36} fill="#f6ead0" stroke={CONTORNO} strokeWidth={2} />
+      <line x1={0} y1={-H * 0.78} x2={0} y2={-H * 0.78 - W * 0.26} stroke={CONTORNO} strokeWidth={3} />
+      <line x1={0} y1={-H * 0.78} x2={W * 0.18} y2={-H * 0.78 + W * 0.06} stroke={CONTORNO} strokeWidth={3} />
+      <path d={`M0 ${-H * 0.38} l${W * 0.12 * Math.sin(t * 3)} ${H * 0.22}`} stroke="#f0c43a" strokeWidth={3} />
+      <circle cx={W * 0.12 * Math.sin(t * 3)} cy={-H * 0.16} r={W * 0.08} fill="#f0c43a" />
+    </g>
+  );
+};
+const banco: D = ({ w, h, cor = "#bfae8c" }) => (
+  <g>
+    <Peca x={-w * 50} y={-h * 100} w={w * 100} h={h * 35} r={4} cor={cor} />
+    <Peca x={-w * 42} y={-h * 65} w={w * 18} h={h * 65} r={3} cor={tom(cor, -0.1)} />
+    <Peca x={w * 24} y={-h * 65} w={w * 18} h={h * 65} r={3} cor={tom(cor, -0.1)} />
+  </g>
+);
+// porta desenhada por magia: texto = "inicio,fim" (segundos). Desenha o traco, vira porta de verdade, some no fim.
+const porta_magica: D = ({ w, h, t = 0, texto = "0,999" }) => {
+  const [a, b] = texto.split(",").map(Number);
+  if (t < a || t > b + 0.4) return null;
+  const W = w * 100;
+  const H = h * 100;
+  const k = Math.min(1, (t - a) / 1.2);
+  const cheia = Math.min(1, Math.max(0, (t - a - 1.2) / 0.35));
+  const some = t > b ? 1 - (t - b) / 0.4 : 1;
+  const per = 2 * (W + H);
+  return (
+    <g opacity={some}>
+      <rect x={-W / 2 - 10} y={-H - 10} width={W + 20} height={H + 20} fill="#ffe9a8" opacity={0.25 * k} filter="url(#v3-blur12)" />
+      {cheia > 0 ? <g opacity={cheia}><Peca x={-W / 2} y={-H} w={W} h={H} r={4} cor="#8a5a38" /><circle cx={W * 0.32} cy={-H * 0.48} r={5} fill="#f0c43a" /></g> : null}
+      <rect x={-W / 2} y={-H} width={W} height={H} rx={4} fill="none" stroke="#fff6c8" strokeWidth={6} strokeDasharray={per} strokeDashoffset={per * (1 - k)} />
+    </g>
+  );
+};
+// coisas que surgem desenhadas: texto = segundo em que aparecem
+const surge = (t: number, texto: string | undefined, el: React.ReactNode, h: number) => {
+  const a = Number(texto ?? 0);
+  if (t < a) return null;
+  const k = Math.min(1, (t - a) / 0.35);
+  const s = k < 1 ? 0.3 + 0.9 * k - 0.2 * Math.sin(k * Math.PI) : 1;
+  return (
+    <g>
+      {t - a < 0.8 ? <circle cx={0} cy={-h / 2} r={h * 0.8} fill="#fff6c8" opacity={0.6 * (1 - (t - a) / 0.8)} filter="url(#v3-blur12)" /> : null}
+      <g transform={`translate(0 ${-h / 2}) scale(${s}) translate(0 ${h / 2})`}>{el}</g>
+    </g>
+  );
+};
+const escada: D = ({ w, h, t = 0, texto }) => surge(t, texto, (
+  <g>
+    <Peca x={-w * 50} y={-h * 100} w={8} h={h * 100} r={3} cor="#c98b4a" />
+    <Peca x={w * 50 - 8} y={-h * 100} w={8} h={h * 100} r={3} cor="#c98b4a" />
+    {Array.from({ length: 6 }, (_, i) => <rect key={i} x={-w * 50 + 4} y={-h * 100 * (0.12 + i * 0.16)} width={w * 100 - 8} height={6} fill="#b5793d" stroke={CONTORNO} strokeWidth={1} />)}
+  </g>
+), h * 100);
+const sanduiche: D = ({ w, h, t = 0, texto }) => surge(t, texto, (
+  <g>
+    <Peca x={-w * 50} y={-h * 100} w={w * 100} h={h * 35} r={10} cor="#e0a95a" />
+    <rect x={-w * 52} y={-h * 65} width={w * 104} height={h * 14} rx={4} fill="#5fb04f" />
+    <rect x={-w * 48} y={-h * 52} width={w * 96} height={h * 14} rx={3} fill="#d9534a" />
+    <Peca x={-w * 50} y={-h * 38} w={w * 100} h={h * 38} r={8} cor="#e0a95a" />
+  </g>
+), h * 100);
+const skate: D = ({ w, h, t = 0, texto }) => surge(t, texto, (
+  <g>
+    <Peca x={-w * 50} y={-h * 100} w={w * 100} h={h * 45} r={8} cor="#2f7fd0" />
+    <circle cx={-w * 30} cy={-h * 22} r={h * 22} fill="#f2f0ea" stroke={CONTORNO} strokeWidth={1.5} />
+    <circle cx={w * 30} cy={-h * 22} r={h * 22} fill="#f2f0ea" stroke={CONTORNO} strokeWidth={1.5} />
+  </g>
+), h * 100);
+const lustre: D = ({ w, h }) => (
+  <g>
+    <rect x={-2} y={-h * 100 - 300} width={4} height={300} fill="#5a4a32" />
+    <Peca x={-w * 50} y={-h * 100} w={w * 100} h={h * 30} r={10} cor="#c9a24a" />
+    {[-0.35, 0, 0.35].map((k, i) => <g key={i}><rect x={k * w * 100 - 3} y={-h * 100 - 18} width={6} height={18} fill="#f6ead0" /><circle cx={k * w * 100} cy={-h * 100 - 24} r={5} fill="#ffcf5a" /></g>)}
+  </g>
+);
+const bolinha: D = ({ w }) => <circle cx={0} cy={-w * 50} r={w * 50} fill="#f4f1e8" stroke={CONTORNO} strokeWidth={1.5} />;
+const poste_relogio: D = ({ w, h }) => (
+  <g>
+    <Peca x={-w * 12} y={-h * 100} w={w * 24} h={h * 100} r={3} cor="#3e4a5c" />
+    <circle cx={0} cy={-h * 100} r={w * 50} fill="#f6ead0" stroke={CONTORNO} strokeWidth={3} />
+    <line x1={0} y1={-h * 100} x2={0} y2={-h * 100 - w * 34} stroke={CONTORNO} strokeWidth={3} />
+    <line x1={0} y1={-h * 100} x2={w * 24} y2={-h * 100 + w * 8} stroke={CONTORNO} strokeWidth={3} />
+  </g>
+);
+const onibus: D = ({ w, h, cor = "#f2c230" }) => (
+  <g>
+    <Peca x={-w * 50} y={-h * 100} w={w * 100} h={h * 86} r={14} cor={cor} />
+    {Array.from({ length: 5 }, (_, i) => <rect key={i} x={-w * 46 + i * w * 18.6} y={-h * 92} width={w * 16} height={h * 30} rx={4} fill="#a9d6f2" stroke={CONTORNO} strokeWidth={1.5} />)}
+    <rect x={-w * 50} y={-h * 52} width={w * 100} height={h * 6} fill="#2c3552" />
+    {[-0.32, 0.32].map((k, i) => <circle key={i} cx={k * w * 100} cy={-h * 12} r={h * 14} fill="#2a2a30" stroke={CONTORNO} strokeWidth={2} />)}
+  </g>
+);
+const passaros: D = ({ w }) => (
+  <g stroke="#2a2340" strokeWidth={4} fill="none">
+    {[[-0.4, 0], [0, -0.2], [0.35, 0.1], [0.15, 0.3]].map(([x, y], i) => <path key={i} d={`M${x * w * 100 - 14} ${y * w * 100} q7 -9 14 0 q7 -9 14 0`} />)}
+  </g>
+);
+export const DESENHOS3: Record<string, D> = { relogio, banco, porta_magica, escada, sanduiche, skate, lustre, bolinha, poste_relogio, onibus, passaros, coluna, pedestal, estandarte, tocha, trono, porta, janela, mesa, cadeira, armario, caixa, cristal, bola, planta, quadro };

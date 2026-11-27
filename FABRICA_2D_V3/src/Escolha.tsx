@@ -38,7 +38,7 @@ const Botao: React.FC<{ cor: string; icone: string; palavra: string; sub: string
   </div>
 );
 
-export const Escolha: React.FC<{ q: number; dur: number; a: string; b: string; sa: string; sb: string; ia: string; ib: string; rodape?: string }> = ({ q, dur, a, b, sa, sb, ia, ib, rodape = "A mais votada decide a PARTE 2" }) => {
+export const Escolha: React.FC<{ q: number; dur: number; a: string; b: string; sa: string; sb: string; ia: string; ib: string; rodape?: string; titulo?: string }> = ({ q, dur, a, b, sa, sb, ia, ib, rodape = "A mais votada decide a PARTE 2", titulo: tituloTexto = "O QUE VOCÊ FARIA?" }) => {
   if (q < 0) return null;
   const resto = Math.max(0, 1 - q / dur);
   const seg = Math.ceil((dur - q) / 30);
@@ -55,7 +55,7 @@ export const Escolha: React.FC<{ q: number; dur: number; a: string; b: string; s
   return (
     <div style={{ position: "absolute", inset: 0 }}>
       <div style={{ position: "absolute", inset: 0, background: "rgba(4,6,16,0.8)", opacity: Math.min(1, q / 4) }} />
-      <div style={{ ...titulo, top: 300, fontSize: 112, lineHeight: 1.0, color: "#fff", transform: `scale(${0.6 + 0.4 * pop(q, 0)})`, opacity: pop(q, 0) }}>O QUE VOCÊ FARIA?</div>
+      <div style={{ ...titulo, top: 300, fontSize: tituloTexto.length > 18 ? 84 : 112, lineHeight: 1.0, color: "#fff", transform: `scale(${0.6 + 0.4 * pop(q, 0)})`, opacity: pop(q, 0) }}>{tituloTexto}</div>
       <div style={{ ...titulo, top: 572, fontSize: 62, color: "#ffd83d", opacity: pop(q, 4), transform: `translateY(${5 * Math.sin(q / 5)}px)` }}>COMENTA UMA PALAVRA 👇</div>
       <Botao cor="#e0241b" icone={ia} palavra={a} sub={sa} p={pop(q, 7)} top={710} />
       <Botao cor="#1f6fe0" icone={ib} palavra={b} sub={sb} p={pop(q, 11)} top={960} />

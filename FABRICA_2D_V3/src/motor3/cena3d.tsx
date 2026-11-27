@@ -98,6 +98,8 @@ export type Ambiente = {
   padrao?: "pedra" | "azulejo" | "madeira" | "liso";
   faixas?: string; // cor das faixas no chao (tapete)
   teto?: string;
+  aberto?: boolean; // lado de fora: ceu no lugar das paredes
+  ceu?: [string, string];
 };
 export const Salao: React.FC<{ cam: Cam3; a: Ambiente }> = ({ cam, a }) => {
   const b = base(cam);
@@ -131,10 +133,26 @@ export const Salao: React.FC<{ cam: Cam3; a: Ambiente }> = ({ cam, a }) => {
   });
   return (
     <g>
-      <rect x={0} y={0} width={1080} height={1920} fill={a.teto ?? tom(parede, -0.5)} />
-      <path d={poligono(b, [[-W, 0, D], [W, 0, D], [W, H, D], [-W, H, D]])} fill={parede} />
-      <path d={poligono(b, [[-W, 0, z0], [-W, 0, D], [-W, H, D], [-W, H, z0]])} fill={tom(parede, -0.1)} />
-      <path d={poligono(b, [[W, 0, z0], [W, 0, D], [W, H, D], [W, H, z0]])} fill={tom(parede, -0.28)} />
+      {a.aberto ? (
+        <g>
+          <defs>
+            <linearGradient id="v3-ceu" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stopColor={(a.ceu ?? ["#f3a66b", "#ffe3b0"])[0]} />
+              <stop offset="1" stopColor={(a.ceu ?? ["#f3a66b", "#ffe3b0"])[1]} />
+            </linearGradient>
+          </defs>
+          <rect x={0} y={0} width={1080} height={1920} fill="url(#v3-ceu)" />
+          <path d={poligono(b, [[-60, 0, D], [60, 0, D], [60, 3 + 0 * H, D], [-60, 3, D]])} fill={tom(parede, -0.15)} />
+        </g>
+      ) : (
+        <g>
+          <rect x={0} y={0} width={1080} height={1920} fill={a.teto ?? tom(parede, -0.5)} />
+          <path d={poligono(b, [[-W, 0, z0], [W, 0, z0], [W, H, z0], [-W, H, z0]])} fill={tom(parede, -0.05)} />
+          <path d={poligono(b, [[-W, 0, D], [W, 0, D], [W, H, D], [-W, H, D]])} fill={parede} />
+          <path d={poligono(b, [[-W, 0, z0], [-W, 0, D], [-W, H, D], [-W, H, z0]])} fill={tom(parede, -0.1)} />
+          <path d={poligono(b, [[W, 0, z0], [W, 0, D], [W, H, D], [W, H, z0]])} fill={tom(parede, -0.28)} />
+        </g>
+      )}
       <path d={poligono(b, [[-W, 0, z0], [W, 0, z0], [W, 0, D], [-W, 0, D]])} fill={chao} />
       {linhas}
     </g>
@@ -219,8 +237,9 @@ export const Cena3D: React.FC<{
   figurantes?: { visual: (i: number) => Visual3; cara?: (i: number) => import("./fisica3").Expr; braco?: (i: number) => import("./fisica3").Braco; olhaPara?: [number, number] };
   foco?: number; // distancia (m) que fica nitida; o resto desfoca
   atras?: React.ReactNode; // na parede, antes das pessoas (SombraDiagonal)
+  opacidade?: (id: string) => number; // 0 = invisivel
   frente?: React.ReactNode; // luz e efeitos por cima
-}> = ({ sim, frame, tr, T, cam, visuais, falas = [], ambiente, figurantes, foco: focoDado, atras, frente }) => {
+}> = ({ sim, frame, tr, T, cam, visuais, falas = [], ambiente, figurantes, foco: focoDado, atras, opacidade, frente }) => {
   const foco = cam.foco ?? focoDado ?? Math.hypot(cam.ax - cam.x, cam.az - cam.z);
   const q = sim.quadros[Math.max(0, Math.min(sim.quadros.length - 1, frame))];
   const b = base(cam);
@@ -261,7 +280,9 @@ export const Cena3D: React.FC<{
     let boca = -1;
     if (falaAgora?.por === a.id) boca = (0.35 + 0.65 * sorteio(a.id, Math.floor(tr * 7.5))) * Math.abs(Math.sin(tr * Math.PI * 7.5));
     const esc = a.escala ?? 1;
-    coloca(a.id, e.x, e.y, e.z, <g transform={`scale(${esc})`}><Boneco v={visuais[a.id]} e={e} rel={e.ang - camAng} t={tr} boca={boca} semente={sorteio(a.id, 1)} /></g>, 0.6 * esc);
+    const op = opacidade?.(a.id) ?? 1;
+    if (op <= 0.01) continue;
+    coloca(a.id, e.x, e.y, e.z, <g opacity={op} transform={`scale(${esc})`}><Boneco v={visuais[a.id]} e={e} rel={e.ang - camAng} t={tr} boca={boca} semente={sorteio(a.id, 1)} /></g>, 0.6 * esc);
   }
   (sim.cena.figurantes ?? []).forEach((f, i) => {
     const v = figurantes?.visual(i) ?? visualFigurante(f.semente ?? i);
