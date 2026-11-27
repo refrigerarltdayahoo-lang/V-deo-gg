@@ -1,7 +1,6 @@
 import React from "react";
 import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { CENA, CENA_FORA, FALAS, fim, ini, T_CARTAS, T_FORA, T_OLHOS, T_PARA, TEMPO, TURMA, VOTO } from "./relogio01_dados";
-import { Escolha } from "./Escolha";
 import { fontFamily } from "./fontes";
 import { Etiqueta, EtiquetaDireita } from "./Legenda";
 import { Visual3 } from "./motor3/boneco";
@@ -102,6 +101,22 @@ const Carta: React.FC<{ T: number }> = ({ T }) => {
   );
 };
 
+// Tela final: "CURTE PRA PARTE 2"
+const Curte: React.FC<{ q: number }> = ({ q }) => {
+  if (q < 0) return null;
+  const p = (de: number) => Math.min(1, Math.max(0, (q - de) / 6));
+  const bate = 1 + 0.08 * Math.max(0, Math.sin(q / 4.5));
+  const txt: React.CSSProperties = { position: "absolute", left: 60, width: 960, textAlign: "center", fontFamily, fontWeight: 800, textTransform: "uppercase", WebkitTextStroke: "18px #0e0c14", paintOrder: "stroke fill" };
+  return (
+    <AbsoluteFill>
+      <AbsoluteFill style={{ background: "rgba(10,8,30,0.72)", opacity: Math.min(1, q / 6) }} />
+      <div style={{ ...txt, top: 520, fontSize: 104, color: "#fff", opacity: p(0), transform: `scale(${0.6 + 0.4 * p(0)})` }}>CURTE</div>
+      <div style={{ position: "absolute", left: 0, width: 1080, top: 680, textAlign: "center", fontSize: 260, opacity: p(5), transform: `scale(${(0.4 + 0.6 * p(5)) * bate})` }}>❤️</div>
+      <div style={{ ...txt, top: 1010, fontSize: 92, color: "#ffd94a", opacity: p(10), transform: `scale(${0.6 + 0.4 * p(10)})` }}>PRA PARTE 2</div>
+    </AbsoluteFill>
+  );
+};
+
 export const Relogio01: React.FC = () => {
   const frame = useCurrentFrame();
   const tr = frame / FPS;
@@ -152,7 +167,7 @@ export const Relogio01: React.FC = () => {
       {T < VOTO ? <Etiqueta texto="PARTE 1" cor="#e2524a" /> : null}
       {T < VOTO ? <EtiquetaDireita texto="⏰ A TURMA DO RELÓGIO" cor="#2f3a7a" /> : null}
       <Legenda3 falas={FALAS} T={T} />
-      <Escolha q={Math.round(frame - S(VOTO))} dur={S(5)} titulo="O QUE O ARTHUR DESENHA?" a="DRAGÃO" b="FOGUETE" sa="pra enfrentar a estátua" sb="pra fugir com todo mundo" ia="🐉" ib="🚀" />
+      <Curte q={frame - S(VOTO)} />
     </AbsoluteFill>
   );
 };
