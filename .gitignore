@@ -1,0 +1,6 @@
+motor/
+motor.zip
+render/
+quadros/
+*.wav
+__pycache__/
